@@ -1,7 +1,7 @@
 import { query } from "@/lib/db";
 import { cocokKataSandi, simpanSesi, alamatBeranda } from "@/lib/auth";
 import { skemaLogin } from "@/lib/validasi";
-import { sisaMenitDitahan, catatGagal, resetGagal } from "@/lib/batas-login";
+import { sisaMenitDitahan, catatGagal, resetGagal } from "@/lib/batasLogin";
 import { bacaBodyJson, galat } from "@/lib/respons";
 
 export async function POST(request) {

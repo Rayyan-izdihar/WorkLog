@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CalendarClock, CircleCheck, ClipboardCheck, Loader } from "lucide-react";
 
 // Kerangka halaman login dan register:
 // panel hijau di kiri (hanya di layar lebar) dan formulir di kanan.
@@ -14,9 +15,9 @@ function Logo({ className, putih = false }) {
 
 // Contoh kartu tugas, hanya hiasan agar panel kiri tidak kosong.
 const CONTOH_TUGAS = [
-    { judul: "Laporan Basis Data", keterangan: "Deadline besok", warna: "bg-sun" },
-    { judul: "Revisi Proposal", keterangan: "Sedang diproses", warna: "bg-coral" },
-    { judul: "Rangkuman Bab 4", keterangan: "Selesai", warna: "bg-brand-200" },
+    { judul: "Laporan Basis Data", keterangan: "Deadline besok", Ikon: CalendarClock, lencana: "bg-sun-soft text-status-proses" },
+    { judul: "Revisi Proposal", keterangan: "Sedang diproses", Ikon: Loader, lencana: "bg-coral-soft text-status-terlambat" },
+    { judul: "Rangkuman Bab 4", keterangan: "Selesai", Ikon: CircleCheck, lencana: "bg-brand-50 text-brand-600" },
 ];
 
 export default function KerangkaAuth({ judul, subjudul, children }) {
@@ -26,6 +27,7 @@ export default function KerangkaAuth({ judul, subjudul, children }) {
                 {/* Panel kiri */}
                 <section className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-brand-600 p-12 text-white md:flex">
                     <span className="absolute -top-16 -right-16 size-56 rounded-full bg-sun/90" />
+                    <ClipboardCheck className="absolute top-7 right-7 size-12 -rotate-12 text-brand-900/80" />
                     <span className="absolute -bottom-20 -left-10 size-48 rounded-full bg-coral/80" />
 
                     <Logo putih className="relative h-10 w-auto self-start" />
@@ -45,7 +47,9 @@ export default function KerangkaAuth({ judul, subjudul, children }) {
                                 key={tugas.judul}
                                 className="flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 text-ink"
                             >
-                                <span className={`size-3 rounded-full ${tugas.warna}`} />
+                                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tugas.lencana}`}>
+                                    <tugas.Ikon className="size-5" />
+                                </span>
                                 <div>
                                     <p className="text-sm font-semibold">{tugas.judul}</p>
                                     <p className="text-xs text-ink-soft">{tugas.keterangan}</p>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, Lock, LoaderCircle, Mail, User, UserPlus } from "lucide-react";
 import KolomIsian from "@/components/KolomIsian";
 import KotakPesan from "@/components/KotakPesan";
 
@@ -52,6 +53,7 @@ export default function FormRegister() {
                 saatBerubah={setNama}
                 placeholder="Nama lengkap"
                 autoComplete="name"
+                ikon={User}
             />
 
             <KolomIsian
@@ -62,6 +64,7 @@ export default function FormRegister() {
                 saatBerubah={setEmail}
                 placeholder="nama@gmail.com"
                 autoComplete="email"
+                ikon={Mail}
             />
 
             <KolomIsian
@@ -72,13 +75,15 @@ export default function FormRegister() {
                 saatBerubah={setKataSandi}
                 placeholder="Minimal 8 karakter"
                 autoComplete="new-password"
+                ikon={Lock}
             />
 
             <button
                 type="submit"
                 disabled={memuat}
-                className="w-full rounded-control bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-control bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
+                {memuat ? <LoaderCircle className="size-5 animate-spin" /> : <UserPlus className="size-5" />}
                 {memuat ? "Membuat akun..." : "Daftar"}
             </button>
 
@@ -90,7 +95,8 @@ export default function FormRegister() {
             </p>
 
             <p className="text-center text-sm">
-                <Link href="/" className="text-ink-soft hover:text-brand-600 hover:underline">
+                <Link href="/" className="inline-flex items-center gap-1.5 text-ink-soft hover:text-brand-600 hover:underline">
+                    <ArrowLeft className="size-4" />
                     Kembali ke beranda
                 </Link>
             </p>
