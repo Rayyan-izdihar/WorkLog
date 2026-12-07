@@ -1,6 +1,6 @@
 import { query } from "@/lib/db";
 import { cocokKataSandi, simpanSesi, alamatBeranda } from "@/lib/auth";
-import { skemaLogin } from "@/lib/validation";
+import { skemaLogin } from "@/lib/validasi";
 import { sisaMenitDitahan, catatGagal, resetGagal } from "@/lib/batas-login";
 import { bacaBodyJson, galat } from "@/lib/respons";
 

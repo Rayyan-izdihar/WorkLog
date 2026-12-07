@@ -17,14 +17,14 @@
     --color-ink: #14302d;
     --color-ink-soft: #6b8481;
 
-    /* Warna utama: teal tua */
-    --color-brand-50: #e6f3f1;
-    --color-brand-100: #c8e4df;
-    --color-brand-200: #94c7bf;
-    --color-brand-500: #12766c;
-    --color-brand-600: #0b5f57;
-    --color-brand-700: #094c46;
-    --color-brand-900: #07302c;
+    /* Warna utama: teal tua (brand-600 sama dengan warna pada logo) */
+    --color-brand-50: #e5f4f3;
+    --color-brand-100: #c4e6e5;
+    --color-brand-200: #8cc9c7;
+    --color-brand-500: #0b8582;
+    --color-brand-600: #006766;
+    --color-brand-700: #00504f;
+    --color-brand-900: #0a2a29;
 
     /* Aksen */
     --color-sun: #fbb614;
@@ -35,7 +35,7 @@
     /* Status tugas */
     --color-status-belum: #7e908d;
     --color-status-proses: #e8a20c;
-    --color-status-selesai: #0b5f57;
+    --color-status-selesai: #006766;
     --color-status-terlambat: #e0583f;
 
     /* Font (diisi dari next/font di layout.jsx) */
@@ -47,7 +47,7 @@
     --radius-control: 0.875rem;
 
     /* Bayangan lembut seperti pada kartu di desain */
-    --shadow-card: 0 2px 4px rgb(11 95 87 / 0.04), 0 10px 28px rgb(11 95 87 / 0.08);
+    --shadow-card: 0 2px 4px rgb(0 103 102 / 0.04), 0 10px 28px rgb(0 103 102 / 0.08);
 }
 
 @layer base {

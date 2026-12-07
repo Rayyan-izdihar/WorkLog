@@ -1,6 +1,6 @@
 import { query } from "@/lib/db";
 import { hashKataSandi } from "@/lib/auth";
-import { skemaRegister } from "@/lib/validation";
+import { skemaRegister } from "@/lib/validasi";
 import { bacaBodyJson, galat } from "@/lib/respons";
 
 export async function POST(request) {
@@ -10,7 +10,6 @@ export async function POST(request) {
         nama: String(body.nama ?? ""),
         email: String(body.email ?? ""),
         kataSandi: String(body.kataSandi ?? ""),
-        konfirmasi: String(body.konfirmasi ?? ""),
     });
 
     if (!hasil.success) {
