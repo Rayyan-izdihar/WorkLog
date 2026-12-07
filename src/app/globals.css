@@ -1,11 +1,5 @@
 @import "tailwindcss";
 
-/*
-    Tema WorkLog (Tailwind v4), mengikuti gambar styling.png:
-    latar mint terang, kartu putih, hijau teal tua sebagai warna utama,
-    dengan aksen kuning dan koral.
-    Pakai namanya langsung di komponen, contoh: bg-mist, text-brand-600, rounded-card.
-*/
 @theme {
     /* Latar dan permukaan */
     --color-mist: #eef7f5;
@@ -48,6 +42,32 @@
 
     /* Bayangan lembut seperti pada kartu di desain */
     --shadow-card: 0 2px 4px rgb(0 103 102 / 0.04), 0 10px 28px rgb(0 103 102 / 0.08);
+
+    /* Animasi notifikasi: masuk dari kanan, keluar kembali ke kanan */
+    --animate-toast-in: toast-in 0.25s ease-out;
+    --animate-toast-out: toast-out 0.2s ease-in forwards;
+
+    @keyframes toast-in {
+        from {
+            transform: translateX(120%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes toast-out {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(120%);
+            opacity: 0;
+        }
+    }
 }
 
 @layer base {
