@@ -1,1 +1,70 @@
 @import "tailwindcss";
+
+/*
+    Tema WorkLog (Tailwind v4), mengikuti gambar styling.png:
+    latar mint terang, kartu putih, hijau teal tua sebagai warna utama,
+    dengan aksen kuning dan koral.
+    Pakai namanya langsung di komponen, contoh: bg-mist, text-brand-600, rounded-card.
+*/
+@theme {
+    /* Latar dan permukaan */
+    --color-mist: #eef7f5;
+    --color-paper: #ffffff;
+    --color-mint: #dcefeb;
+    --color-line: #d3e4e0;
+
+    /* Teks */
+    --color-ink: #14302d;
+    --color-ink-soft: #6b8481;
+
+    /* Warna utama: teal tua */
+    --color-brand-50: #e6f3f1;
+    --color-brand-100: #c8e4df;
+    --color-brand-200: #94c7bf;
+    --color-brand-500: #12766c;
+    --color-brand-600: #0b5f57;
+    --color-brand-700: #094c46;
+    --color-brand-900: #07302c;
+
+    /* Aksen */
+    --color-sun: #fbb614;
+    --color-sun-soft: #fff1c2;
+    --color-coral: #f4856a;
+    --color-coral-soft: #fde3db;
+
+    /* Status tugas */
+    --color-status-belum: #7e908d;
+    --color-status-proses: #e8a20c;
+    --color-status-selesai: #0b5f57;
+    --color-status-terlambat: #e0583f;
+
+    /* Font (diisi dari next/font di layout.jsx) */
+    --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+
+    /* Lengkung sudut */
+    --radius-card: 1.5rem;
+    --radius-control: 0.875rem;
+
+    /* Bayangan lembut seperti pada kartu di desain */
+    --shadow-card: 0 2px 4px rgb(11 95 87 / 0.04), 0 10px 28px rgb(11 95 87 / 0.08);
+}
+
+@layer base {
+    body {
+        @apply bg-mist font-body text-ink antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-heading tracking-tight;
+    }
+
+    /* Cincin fokus yang jelas untuk navigasi keyboard */
+    :focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
+}
