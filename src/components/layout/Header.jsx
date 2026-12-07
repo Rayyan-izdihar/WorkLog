@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import UserMenu from "@/components/UserMenu";
+import UserMenu from "@/components/layout/UserMenu";
 
 // Judul yang tampil di header untuk tiap bagian halaman.
 const PAGE_TITLES = [

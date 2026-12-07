@@ -1,5 +1,5 @@
-import KerangkaAuth from "@/components/KerangkaAuth";
-import FormLogin from "@/components/FormLogin";
+import KerangkaAuth from "@/components/auth/KerangkaAuth";
+import FormLogin from "@/components/auth/FormLogin";
 
 export const metadata = { title: "Masuk | WorkLog" };
 

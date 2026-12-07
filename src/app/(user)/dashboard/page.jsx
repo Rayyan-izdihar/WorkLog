@@ -4,7 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import StatusBadge from "@/components/StatusBadge";
-import { useToast } from "@/components/ToastProvider";
+import { useToast } from "@/components/layout/ToastProvider";
 
 // Halaman SEMENTARA untuk mencoba kerangka dan komponen dasar.
 // Diganti dashboard asli (statistik dan grafik) pada langkah dashboard user.

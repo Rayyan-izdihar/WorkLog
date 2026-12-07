@@ -1,5 +1,5 @@
-import KerangkaAuth from "@/components/KerangkaAuth";
-import FormRegister from "@/components/FormRegister";
+import KerangkaAuth from "@/components/auth/KerangkaAuth";
+import FormRegister from "@/components/auth/FormRegister";
 
 export const metadata = { title: "Daftar | WorkLog" };
 

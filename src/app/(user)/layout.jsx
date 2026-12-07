@@ -1,7 +1,7 @@
 import { wajibLogin } from "@/lib/auth";
-import Sidebar from "@/components/Sidebar";
-import Header from "@/components/Header";
-import { ToastProvider } from "@/components/ToastProvider";
+import Sidebar from "@/components/layout/Sidebar";
+import Header from "@/components/layout/Header";
+import { ToastProvider } from "@/components/layout/ToastProvider";
 
 // Layout bersama untuk semua halaman user: /dashboard, /kategori, /sampah, /saran, dst.
 // Nama folder "(user)" hanya pengelompok, tidak muncul di alamat.
