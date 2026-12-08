@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { CalendarClock, CircleCheck, Folder, Pencil, Trash2 } from "lucide-react";
-import Button from "@/components/Button";
+import { CalendarClock, CircleCheck, Folder } from "lucide-react";
 import Card from "@/components/Card";
+import MenuKategori from "@/components/kategori/MenuKategori";
 import { formatTanggal } from "@/lib/date";
 
-// Menentukan teks, warna, dan ikon keterangan deadline di bagian bawah kartu.
+// Menentukan teks, tanggal, warna, dan ikon keterangan deadline.
+// Urutan prioritas: kosong -> semua selesai -> ada yang terlambat -> hari ini/besok -> sisa hari.
+// rincian = baris kedua kecil (tanggal). Semua kotak tingginya sama, jadi kartu tetap rapi.
 function getInfoDeadline(kategori) {
     if (kategori.total === 0) {
         return { teks: "Belum ada tugas", rincian: null, gaya: "bg-mist text-ink-soft", ikon: CalendarClock };
@@ -14,80 +16,118 @@ function getInfoDeadline(kategori) {
         return { teks: "Semua tugas selesai", rincian: null, gaya: "bg-brand-50 text-brand-700", ikon: CircleCheck };
     }
 
-    const sisaHari = kategori.sisa_hari;
-    const rincian = `Deadline terdekat: ${formatTanggal(kategori.deadline_terdekat)}`;
+    const tanggal = formatTanggal(kategori.deadline_terdekat);
 
-    if (sisaHari < 0) {
-        return { teks: `Terlambat ${-sisaHari} hari`, rincian, gaya: "bg-coral-soft text-status-terlambat", ikon: CalendarClock };
+    // Merah: hanya jumlah tugas terlambat + deadline terdekat.
+    if (kategori.terlambat > 0) {
+        return {
+            teks: `${kategori.terlambat} tugas terlambat`,
+            rincian: `Deadline terdekat: ${tanggal}`,
+            gaya: "bg-coral-soft text-status-terlambat",
+            ikon: CalendarClock,
+        };
     }
 
-    if (sisaHari === 0) {
-        return { teks: "Deadline hari ini", rincian, gaya: "bg-sun-soft text-amber-700", ikon: CalendarClock };
+    // Kuning: deadline hari ini atau besok, hanya tanggal.
+    if (kategori.sisa_hari === 0) {
+        return { teks: "Deadline hari ini", rincian: tanggal, gaya: "bg-sun-soft text-amber-700", ikon: CalendarClock };
     }
 
-    if (sisaHari === 1) {
-        return { teks: "Deadline besok", rincian, gaya: "bg-sun-soft text-amber-700", ikon: CalendarClock };
+    if (kategori.sisa_hari === 1) {
+        return { teks: "Deadline besok", rincian: tanggal, gaya: "bg-sun-soft text-amber-700", ikon: CalendarClock };
     }
 
-    return { teks: `${sisaHari} hari lagi`, rincian, gaya: "bg-brand-50 text-brand-700", ikon: CalendarClock };
+    // Hijau: masih lama, tampil sisa hari + tanggal.
+    return { teks: `${kategori.sisa_hari} hari lagi`, rincian: tanggal, gaya: "bg-brand-50 text-brand-700", ikon: CalendarClock };
 }
 
-// Satu kartu kategori. Seluruh kartu adalah tautan ke daftar tugasnya,
-// sedangkan tombol edit dan hapus diberi relative z-10 agar tetap bisa diklik.
+// Satu kartu kategori.
+// Area tautan ke daftar tugas HANYA bagian atas (header + deskripsi), dibatasi garis pemisah.
+// Statistik dan info deadline di bawah garis bukan bagian dari tautan.
+// Menu titik tiga diberi relative z-10 agar tetap bisa diklik di atas tautan.
 export default function KategoriCard({ kategori, onEdit, onHapus }) {
     const infoDeadline = getInfoDeadline(kategori);
     const IkonDeadline = infoDeadline.ikon;
 
+    const selesai = kategori.total - kategori.belum_selesai;
+    const persen = kategori.total > 0 ? Math.round((selesai / kategori.total) * 100) : 0;
+
     return (
-        <Card className="relative flex flex-col justify-between gap-5 transition-shadow hover:shadow-lg">
-            <Link
-                href={`/kategori/${kategori.id_kategori}`}
-                aria-label={`Buka kategori ${kategori.nama}`}
-                className="absolute inset-0 rounded-card"
-            />
+        <Card className="flex h-full flex-col gap-4">
+            {/* Area tautan: header + deskripsi. Negatif margin + padding dipakai agar efek hover punya ruang napas. */}
+            <div className="relative -m-3 flex flex-col gap-4 rounded-2xl p-3">
+                <Link
+                    href={`/kategori/${kategori.id_kategori}`}
+                    aria-label={`Buka kategori ${kategori.nama}`}
+                    className="absolute inset-0 rounded-2xl"
+                />
 
-            <div className="flex items-start gap-4">
-                <span
-                    className="grid size-12 shrink-0 place-items-center rounded-2xl text-white"
-                    style={{ backgroundColor: kategori.warna }}
+                {/* Header: ikon, nama, menu titik tiga di kanan atas */}
+                <div className="flex items-center gap-4">
+                    <span
+                        className="grid size-12 shrink-0 place-items-center rounded-2xl text-white"
+                        style={{ backgroundColor: kategori.warna }}
+                    >
+                        <Folder className="size-6" />
+                    </span>
+
+                    <h2 className="min-w-0 flex-1 truncate text-lg font-semibold" title={kategori.nama}>
+                        {kategori.nama}
+                    </h2>
+
+                    <MenuKategori
+                        namaKategori={kategori.nama}
+                        onEdit={() => onEdit(kategori)}
+                        onHapus={() => onHapus(kategori)}
+                    />
+                </div>
+
+                {/* Deskripsi: teks biasa, maksimal 2 baris lalu "..." */}
+                <p
+                    className={`line-clamp-2  text-sm ${kategori.deskripsi ? "text-ink-soft" : "text-ink-soft/70 italic"}`}
+                    title={kategori.deskripsi || undefined}
                 >
-                    <Folder className="size-6" />
-                </span>
-
-                <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-lg font-semibold">{kategori.nama}</h2>
-                    <p className="mt-1 line-clamp-2 text-sm text-ink-soft">
-                        {kategori.deskripsi || "Tanpa deskripsi"}
-                    </p>
-                </div>
+                    {kategori.deskripsi || "Tanpa deskripsi"}
+                </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-mist px-4 py-3">
-                    <p className="text-2xl font-semibold">{kategori.total}</p>
-                    <p className="text-xs text-ink-soft">Total tugas</p>
+            <hr className="mt-auto border-line" />
+
+            {/* Statistik + progres */}
+            <div className="rounded-2xl px-4 py-4" style={{ backgroundColor: `${kategori.warna}1A` }}>
+                <div className="flex items-end justify-between">
+                    <div>
+                        <p className="text-2xl leading-none font-semibold">{kategori.total}</p>
+                        <p className="mt-1.5 text-xs text-ink-soft">Total tugas</p>
+                    </div>
+
+                    <div className="text-right">
+                        <p className="text-2xl leading-none font-semibold">{kategori.belum_selesai}</p>
+                        <p className="mt-1.5 text-xs text-ink-soft">Belum selesai</p>
+                    </div>
                 </div>
-                <div className="rounded-2xl bg-mist px-4 py-3">
-                    <p className="text-2xl font-semibold">{kategori.belum_selesai}</p>
-                    <p className="text-xs text-ink-soft">Belum selesai</p>
+
+                <div
+                    role="progressbar"
+                    aria-label="Persentase tugas selesai"
+                    aria-valuenow={persen}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="mt-4 h-2 overflow-hidden rounded-full bg-white/80"
+                >
+                    <div className="h-full rounded-full" style={{ width: `${persen}%`, backgroundColor: kategori.warna }} />
                 </div>
+
+                <p className="mt-2 text-xs text-ink-soft">{persen}% selesai</p>
             </div>
 
-            <div className={`flex items-start gap-3 rounded-2xl px-4 py-3 text-sm ${infoDeadline.gaya}`}>
-                <IkonDeadline className="mt-0.5 size-5 shrink-0" />
-                <div>
-                    <p className="font-semibold">{infoDeadline.teks}</p>
-                    {infoDeadline.rincian && <p className="text-xs opacity-80">{infoDeadline.rincian}</p>}
+            {/* Info deadline: tinggi tetap supaya semua kartu sejajar */}
+            <div className={`flex h-14 items-center gap-3 rounded-2xl px-4 ${infoDeadline.gaya}`}>
+                <IkonDeadline className="size-5 shrink-0" />
+                <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{infoDeadline.teks}</p>
+                    {infoDeadline.rincian && <p className="truncate text-xs opacity-80">{infoDeadline.rincian}</p>}
                 </div>
-            </div>
-
-            <div className="relative z-10 flex justify-end gap-2">
-                <Button variant="ghost" size="sm" icon={Pencil} onClick={() => onEdit(kategori)}>
-                    Edit
-                </Button>
-                <Button variant="ghost" size="sm" icon={Trash2} onClick={() => onHapus(kategori)}>
-                    Hapus
-                </Button>
             </div>
         </Card>
     );

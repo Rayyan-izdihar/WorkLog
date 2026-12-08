@@ -11,6 +11,7 @@ export default async function KategoriPage() {
         `SELECT k.id_kategori, k.nama, k.deskripsi, k.warna,
                 COUNT(t.id_tugas)::int AS total,
                 COUNT(t.id_tugas) FILTER (WHERE t.status <> 'Selesai')::int AS belum_selesai,
+                COUNT(t.id_tugas) FILTER (WHERE t.status <> 'Selesai' AND t.deadline < CURRENT_DATE)::int AS terlambat,
                 TO_CHAR(MIN(t.deadline) FILTER (WHERE t.status <> 'Selesai'), 'YYYY-MM-DD') AS deadline_terdekat,
                 (MIN(t.deadline) FILTER (WHERE t.status <> 'Selesai') - CURRENT_DATE) AS sisa_hari
          FROM kategori k

@@ -6,6 +6,7 @@ const VARIANTS = {
     outline: "border border-line bg-paper text-ink hover:bg-mist",
     danger: "bg-status-terlambat text-white hover:opacity-90",
     ghost: "text-ink-soft hover:bg-mint hover:text-brand-600",
+    dangerGhost: "text-status-terlambat hover:bg-coral-soft",
 };
 
 const SIZES = {

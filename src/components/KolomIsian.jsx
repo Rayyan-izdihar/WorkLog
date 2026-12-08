@@ -5,17 +5,35 @@ import { Eye, EyeOff } from "lucide-react";
 
 // Satu kolom isian formulir: label di atas, kotak isian di bawah.
 // ikon: komponen ikon dari lucide-react, ditampilkan di kiri kotak isian.
-// Jika jenis = "password", muncul tombol mata untuk melihat/menyembunyikan isinya.
-export default function KolomIsian({ label, nama, jenis = "text", nilai, saatBerubah, placeholder, autoComplete, ikon: Ikon }) {
+// jenis = "password": muncul tombol mata untuk melihat/menyembunyikan isinya.
+// multiline: kotak isian beberapa baris (textarea).
+// required: wajib diisi atau tidak (bawaan: wajib). Jika tidak wajib, label diberi tulisan "(opsional)".
+export default function KolomIsian({ label, nama, jenis = "text", nilai, saatBerubah, placeholder, autoComplete, ikon: Ikon, required = true, multiline = false, maxLength, autoFocus = false }) {
     const [terlihat, setTerlihat] = useState(false);
 
-    const password = jenis === "password";
-    const tipeSebenarnya = password && terlihat ? "text" : jenis;
+    const adalahPassword = jenis === "password" && !multiline;
+    const jenisSebenarnya = adalahPassword && terlihat ? "text" : jenis;
+
+    const kelasInput = `w-full rounded-control border border-line bg-mist py-3 text-ink placeholder:text-ink-soft/60 focus:border-brand-500 focus:bg-paper focus:outline-none ${
+        Ikon ? "pl-12" : "pl-4"
+    } ${adalahPassword ? "pr-12" : "pr-4"}`;
+
+    const propsBersama = {
+        id: nama,
+        name: nama,
+        value: nilai,
+        onChange: (e) => saatBerubah(e.target.value),
+        placeholder,
+        required,
+        maxLength,
+        autoFocus,
+    };
 
     return (
         <div>
             <label htmlFor={nama} className="mb-2 block text-sm font-medium text-ink">
                 {label}
+                {!required && <span className="font-normal text-ink-soft"> (opsional)</span>}
             </label>
 
             <div className="relative">
@@ -23,20 +41,13 @@ export default function KolomIsian({ label, nama, jenis = "text", nilai, saatBer
                     <Ikon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-soft" />
                 )}
 
-                <input
-                    id={nama}
-                    name={nama}
-                    type={tipeSebenarnya}
-                    value={nilai}
-                    onChange={(e) => saatBerubah(e.target.value)}
-                    placeholder={placeholder}
-                    autoComplete={autoComplete}
-                    required
-                    className={`w-full rounded-control border border-line bg-mist py-3 text-ink placeholder:text-ink-soft/60 focus:border-brand-500 focus:bg-paper focus:outline-none 
-                        ${Ikon ? "pl-12" : "pl-4"} ${password ? " [&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden pr-12" : "pr-4"}`}
-                />
+                {multiline ? (
+                    <textarea {...propsBersama} rows={3} className={`${kelasInput} resize-none`} />
+                ) : (
+                    <input {...propsBersama} type={jenisSebenarnya} autoComplete={autoComplete} className={kelasInput} />
+                )}
 
-                {password && (
+                {adalahPassword && (
                     <button
                         type="button"
                         onClick={() => setTerlihat(!terlihat)}

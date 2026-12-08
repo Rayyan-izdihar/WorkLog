@@ -34,7 +34,7 @@ export default function Sidebar() {
 
     return (
         <>
-            <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-20 shrink-0 flex-col items-center gap-8 self-start rounded-card bg-paper py-6 shadow-card md:flex">
+            <aside className="sticky top-4 z-30 hidden h-[calc(100vh-2rem)] w-20 shrink-0 flex-col items-center gap-8 self-start rounded-card bg-paper py-6 shadow-card md:flex">
                 <Link href="/dashboard" aria-label="WorkLog">
                     <Image src="/worklog-mark.svg" alt="WorkLog" width={44} height={44} priority />
                 </Link>
