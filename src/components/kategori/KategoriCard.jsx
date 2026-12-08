@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { CalendarClock, CircleCheck, Folder } from "lucide-react";
+import { CalendarClock, CircleCheck, Folder, Pencil, Trash2 } from "lucide-react";
 import Card from "@/components/Card";
-import MenuKategori from "@/components/kategori/MenuKategori";
+import ActionMenu from "@/components/ActionMenu";
 import { formatTanggal } from "@/lib/date";
 
 // Menentukan teks, tanggal, warna, dan ikon keterangan deadline.
@@ -75,16 +75,18 @@ export default function KategoriCard({ kategori, onEdit, onHapus }) {
                         {kategori.nama}
                     </h2>
 
-                    <MenuKategori
-                        namaKategori={kategori.nama}
-                        onEdit={() => onEdit(kategori)}
-                        onHapus={() => onHapus(kategori)}
+                    <ActionMenu
+                        label={`Menu kategori ${kategori.nama}`}
+                        items={[
+                            { label: "Edit", icon: Pencil, onClick: () => onEdit(kategori) },
+                            { label: "Hapus", icon: Trash2, onClick: () => onHapus(kategori), danger: true },
+                        ]}
                     />
                 </div>
 
                 {/* Deskripsi: teks biasa, maksimal 2 baris lalu "..." */}
                 <p
-                    className={`line-clamp-2  text-sm ${kategori.deskripsi ? "text-ink-soft" : "text-ink-soft/70 italic"}`}
+                    className={`line-clamp-2 text-sm ${kategori.deskripsi ? "text-ink-soft" : "text-ink-soft/70 italic"}`}
                     title={kategori.deskripsi || undefined}
                 >
                     {kategori.deskripsi || "Tanpa deskripsi"}
