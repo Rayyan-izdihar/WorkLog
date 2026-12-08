@@ -1,10 +1,25 @@
-import Card from "@/components/Card";
+import { query } from "@/lib/db";
+import { wajibLogin } from "@/lib/auth";
+import KategoriManager from "@/components/kategori/KategoriManager";
 
-// Halaman SEMENTARA. Diisi pada langkah 4.
-export default function KategoriPage() {
-    return (
-        <Card>
-            <p className="text-ink-soft">Halaman Kategori akan dibuat pada langkah berikutnya.</p>
-        </Card>
+export default async function KategoriPage() {
+    const pengguna = await wajibLogin("user");
+
+    // Satu query untuk semua kartu: jumlah tugas, jumlah yang belum selesai,
+    // dan deadline terdekat dari tugas yang belum selesai.
+    const hasil = await query(
+        `SELECT k.id_kategori, k.nama, k.deskripsi, k.warna,
+                COUNT(t.id_tugas)::int AS total,
+                COUNT(t.id_tugas) FILTER (WHERE t.status <> 'Selesai')::int AS belum_selesai,
+                TO_CHAR(MIN(t.deadline) FILTER (WHERE t.status <> 'Selesai'), 'YYYY-MM-DD') AS deadline_terdekat,
+                (MIN(t.deadline) FILTER (WHERE t.status <> 'Selesai') - CURRENT_DATE) AS sisa_hari
+         FROM kategori k
+         LEFT JOIN tugas t ON t.id_kategori = k.id_kategori AND t.dihapus_pada IS NULL
+         WHERE k.id_pengguna = $1 AND k.dihapus_pada IS NULL
+         GROUP BY k.id_kategori
+         ORDER BY k.nama`,
+        [pengguna.id_pengguna]
     );
+
+    return <KategoriManager daftarKategori={hasil.rows} />;
 }
