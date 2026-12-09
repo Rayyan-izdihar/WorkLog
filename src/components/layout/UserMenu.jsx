@@ -1,38 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, LogOut } from "lucide-react";
+import useClickOutside from "@/hooks/useClickOutside";
 
 export default function UserMenu({ name, email }) {
-    const router = useRouter();
     const [open, setOpen] = useState(false);
+    const router = useRouter();
     const menuRef = useRef(null);
 
     const initial = name.trim().charAt(0).toUpperCase();
 
     // Menu ditutup saat klik di luar menu atau menekan tombol Escape.
-    useEffect(() => {
-        function handleClickOutside(e) {
-            if (menuRef.current && !menuRef.current.contains(e.target)) {
-                setOpen(false);
-            }
-        }
-
-        function handleEscape(e) {
-            if (e.key === "Escape") {
-                setOpen(false);
-            }
-        }
-
-        document.addEventListener("mousedown", handleClickOutside);
-        document.addEventListener("keydown", handleEscape);
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            document.removeEventListener("keydown", handleEscape);
-        };
-    }, []);
+    useClickOutside(menuRef, () => setOpen(false), open);
 
     async function handleLogout() {
         await fetch("/api/auth/logout", { method: "POST" });

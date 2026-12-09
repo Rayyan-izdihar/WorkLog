@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { FolderKanban, LayoutDashboard, MessageSquareText, Trash2, LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { FolderKanban, LayoutDashboard, MessageSquareText, Trash2 } from "lucide-react";
 
 // Menu sidebar untuk area user.
 // match: daftar awalan alamat yang membuat menu ini tampil aktif.
@@ -23,14 +23,6 @@ function isActivePath(pathname, paths) {
 
 export default function Sidebar() {
     const pathname = usePathname();
-    const router = useRouter();
-
-    async function handleLogout() {
-        await fetch("/api/auth/logout", { method: "POST" });
-        router.push("/login");
-        router.refresh();
-    }
-
 
     return (
         <>
@@ -39,7 +31,7 @@ export default function Sidebar() {
                     <Image src="/worklog-mark.svg" alt="WorkLog" width={44} height={44} priority />
                 </Link>
 
-                <nav className="flex h-full flex-col gap-3">
+                <nav className="flex flex-1 flex-col gap-3">
                     {USER_NAV.map((item) => {
                         const active = isActivePath(pathname, item.match);
 
@@ -63,18 +55,6 @@ export default function Sidebar() {
                             </Link>
                         );
                     })}
-
-                    <button
-                        type="button"
-                        role="menuitem"
-                        onClick={handleLogout}
-                        className="mt-auto cursor-pointer group relative grid size-12 place-items-center rounded-2xl transition-colors text-status-terlambat hover:bg-coral-soft"
-                    >
-                        <LogOut className="size-5" />
-                        <span className="pointer-events-none absolute left-full ml-3 rounded-lg bg-brand-900 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                            Keluar
-                        </span>
-                    </button>
                 </nav>
             </aside>
 

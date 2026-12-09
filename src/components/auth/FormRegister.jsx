@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Lock, LoaderCircle, Mail, User, UserPlus } from "lucide-react";
 import KolomIsian from "@/components/KolomIsian";
 import KotakPesan from "@/components/KotakPesan";
+import { kirimJson } from "@/lib/kirimJson";
 
 export default function FormRegister() {
     const router = useRouter();
@@ -15,35 +16,25 @@ export default function FormRegister() {
     const [galat, setGalat] = useState("");
     const [memuat, setMemuat] = useState(false);
 
-    async function kirim(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
         setGalat("");
         setMemuat(true);
 
-        try {
-            const respons = await fetch("/api/auth/register", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nama, email, kataSandi }),
-            });
-            const data = await respons.json();
+        const { ok, data } = await kirimJson("/api/auth/register", "POST", { nama, email, kataSandi });
+        setMemuat(false);
 
-            if (!respons.ok) {
-                setGalat(data.pesan);
-                return;
-            }
-
-            // Berhasil: kirim ke halaman login dengan pesan sukses.
-            router.push("/login?pesan=terdaftar");
-        } catch {
-            setGalat("Tidak dapat terhubung ke server");
-        } finally {
-            setMemuat(false);
+        if (!ok) {
+            setGalat(data.pesan);
+            return;
         }
+
+        // Berhasil: kirim ke halaman login dengan pesan sukses.
+        router.push("/login?pesan=terdaftar");
     }
 
     return (
-        <form onSubmit={kirim} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
             <KotakPesan jenis="galat" teks={galat} />
 
             <KolomIsian

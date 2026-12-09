@@ -9,7 +9,8 @@ import EmptyState from "@/components/EmptyState";
 import Modal from "@/components/Modal";
 import { useToast } from "@/components/layout/ToastProvider";
 import KategoriCard from "@/components/kategori/KategoriCard";
-import FormKategori from "@/components/kategori/FromKategori";
+import FormKategori from "@/components/kategori/FormKategori";
+import { kirimJson } from "@/lib/kirimJson";
 
 // Mengatur seluruh isi halaman /kategori: daftar kartu, pop-up tambah/edit, dan konfirmasi hapus.
 // Data kategori datang dari halaman (server). Setelah tambah, edit, atau hapus berhasil,
@@ -32,23 +33,17 @@ export default function KategoriManager({ daftarKategori }) {
     async function handleHapusKategori() {
         setDeleting(true);
 
-        try {
-            const response = await fetch(`/api/kategori/${kategoriDihapus.id_kategori}`, { method: "DELETE" });
-            const data = await response.json();
+        const { ok, data } = await kirimJson(`/api/kategori/${kategoriDihapus.id_kategori}`, "DELETE");
+        setDeleting(false);
 
-            if (!response.ok) {
-                showToast(data.pesan, "error");
-                return;
-            }
-
-            setKategoriDihapus(null);
-            showToast(data.pesan);
-            router.refresh();
-        } catch {
-            showToast("Tidak dapat terhubung ke server", "error");
-        } finally {
-            setDeleting(false);
+        if (!ok) {
+            showToast(data.pesan, "error");
+            return;
         }
+
+        setKategoriDihapus(null);
+        showToast(data.pesan);
+        router.refresh();
     }
 
     const isEditing = formTarget !== null && formTarget !== "new";

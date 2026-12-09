@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { EllipsisVertical } from "lucide-react";
+import useClickOutside from "@/hooks/useClickOutside";
 
 // Tombol titik tiga yang membuka daftar aksi kecil, misalnya Edit dan Hapus.
 // label: keterangan tombol untuk pembaca layar.
@@ -12,27 +13,7 @@ export default function ActionMenu({ label = "Menu aksi", items }) {
     const menuRef = useRef(null);
 
     // Menu ditutup saat klik di luar menu atau menekan tombol Escape.
-    useEffect(() => {
-        function handleClickOutside(e) {
-            if (menuRef.current && !menuRef.current.contains(e.target)) {
-                setOpen(false);
-            }
-        }
-
-        function handleEscape(e) {
-            if (e.key === "Escape") {
-                setOpen(false);
-            }
-        }
-
-        document.addEventListener("mousedown", handleClickOutside);
-        document.addEventListener("keydown", handleEscape);
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            document.removeEventListener("keydown", handleEscape);
-        };
-    }, []);
+    useClickOutside(menuRef, () => setOpen(false), open);
 
     function handleItemClick(item) {
         setOpen(false);
