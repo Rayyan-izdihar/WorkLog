@@ -3,29 +3,36 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-// Satu kolom isian formulir: label di atas, kotak isian di bawah.
-// ikon: komponen ikon dari lucide-react, ditampilkan di kiri kotak isian.
-// jenis = "password": muncul tombol mata untuk melihat/menyembunyikan isinya.
-// multiline: kotak isian beberapa baris (textarea).
-// required: wajib diisi atau tidak (bawaan: wajib). Jika tidak wajib, label diberi tulisan "(opsional)".
-export default function KolomIsian({ label, nama, jenis = "text", nilai, saatBerubah, placeholder, autoComplete, ikon: Ikon, required = true, multiline = false, maxLength, autoFocus = false }) {
+export default function KolomIsian({
+    label,
+    nama,
+    jenis = "text",
+    nilai,
+    saatBerubah,
+    placeholder,
+    autoComplete,
+    ikon: Ikon,
+    required = true,
+    multiline = false,
+    pilihan,
+    maxLength,
+    autoFocus = false,
+}) {
     const [terlihat, setTerlihat] = useState(false);
 
-    const adalahPassword = jenis === "password" && !multiline;
+    const adalahPassword = jenis === "password" && !multiline && !pilihan;
     const jenisSebenarnya = adalahPassword && terlihat ? "text" : jenis;
 
     const kelasInput = `w-full rounded-control border border-line bg-mist py-3 text-ink placeholder:text-ink-soft/60 focus:border-brand-500 focus:bg-paper focus:outline-none ${
         Ikon ? "pl-12" : "pl-4"
-    } ${adalahPassword ? "[&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden pr-12" : "pr-4"}`;
+    } ${adalahPassword ? "pr-12" : "pr-4"}`;
 
     const propsBersama = {
         id: nama,
         name: nama,
         value: nilai,
         onChange: (e) => saatBerubah(e.target.value),
-        placeholder,
         required,
-        maxLength,
         autoFocus,
     };
 
@@ -41,10 +48,31 @@ export default function KolomIsian({ label, nama, jenis = "text", nilai, saatBer
                     <Ikon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-soft" />
                 )}
 
-                {multiline ? (
-                    <textarea {...propsBersama} rows={3} className={`${kelasInput} resize-none`} />
+                {pilihan ? (
+                    <select {...propsBersama} className={`${kelasInput} cursor-pointer`}>
+                        {pilihan.map((item) => (
+                            <option key={item.nilai} value={item.nilai}>
+                                {item.label}
+                            </option>
+                        ))}
+                    </select>
+                ) : multiline ? (
+                    <textarea
+                        {...propsBersama}
+                        placeholder={placeholder}
+                        maxLength={maxLength}
+                        rows={3}
+                        className={`${kelasInput} resize-none`}
+                    />
                 ) : (
-                    <input {...propsBersama} type={jenisSebenarnya} autoComplete={autoComplete} className={kelasInput} />
+                    <input
+                        {...propsBersama}
+                        type={jenisSebenarnya}
+                        placeholder={placeholder}
+                        maxLength={maxLength}
+                        autoComplete={autoComplete}
+                        className={kelasInput}
+                    />
                 )}
 
                 {adalahPassword && (

@@ -3,7 +3,7 @@ import { CircleCheck, CircleDashed, Clock, TriangleAlert } from "lucide-react";
 // status: "Belum", "Proses", "Selesai", atau "Terlambat".
 // "Terlambat" bukan nilai di database, melainkan status turunan:
 // deadline sudah lewat dan tugas belum selesai.
-const STATUS_STYLES = {
+export const STATUS_STYLES = {
     Belum: { className: "bg-status-belum/15 text-status-belum", icon: CircleDashed },
     Proses: { className: "bg-status-proses/15 text-amber-700", icon: Clock },
     Selesai: { className: "bg-status-selesai/15 text-status-selesai", icon: CircleCheck },

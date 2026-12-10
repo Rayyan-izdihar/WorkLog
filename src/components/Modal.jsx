@@ -34,7 +34,7 @@ export default function Modal({ open, onClose, title, children }) {
             ref={dialogRef}
             onClose={onClose}
             onClick={handleClick}
-            className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-card bg-paper p-0 text-ink shadow-card backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+            className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-card bg-paper p-0 text-ink shadow-card backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
         >
             {open && (
                 <div className="p-7">
