@@ -10,10 +10,23 @@ import useClickOutside from "@/hooks/useClickOutside";
 // Pembungkus diberi relative z-10 agar tetap bisa diklik di atas tautan yang menutupi kartu.
 export default function ActionMenu({ label = "Menu aksi", items }) {
     const [open, setOpen] = useState(false);
+    const [keAtas, setKeAtas] = useState(false);
     const menuRef = useRef(null);
+    const tombolRef = useRef(null);
 
     // Menu ditutup saat klik di luar menu atau menekan tombol Escape.
     useClickOutside(menuRef, () => setOpen(false), open);
+
+    function handleToggle() {
+        if (!open && tombolRef.current) {
+            // Perkiraan tinggi menu: tiap item 44px + padding. Dibuka ke atas bila ruang bawah tidak cukup.
+            const tinggiMenu = items.length * 44 + 24;
+            const ruangBawah = window.innerHeight - tombolRef.current.getBoundingClientRect().bottom;
+            setKeAtas(ruangBawah < tinggiMenu);
+        }
+
+        setOpen(!open);
+    }
 
     function handleItemClick(item) {
         setOpen(false);
@@ -21,10 +34,11 @@ export default function ActionMenu({ label = "Menu aksi", items }) {
     }
 
     return (
-        <div ref={menuRef} className="relative z-10 shrink-0">
+        <div ref={menuRef} className={`relative shrink-0 ${open ? "z-30" : "z-10"}`}>
             <button
+                ref={tombolRef}
                 type="button"
-                onClick={() => setOpen(!open)}
+                onClick={handleToggle}
                 aria-label={label}
                 aria-haspopup="menu"
                 aria-expanded={open}
@@ -36,7 +50,9 @@ export default function ActionMenu({ label = "Menu aksi", items }) {
             {open && (
                 <div
                     role="menu"
-                    className="absolute top-full right-0 z-20 mt-1 w-40 rounded-2xl bg-paper p-2 shadow-card ring-1 ring-line"
+                    className={`absolute right-0 z-20 w-40 rounded-2xl bg-paper p-2 shadow-card ring-1 ring-line ${
+                        keAtas ? "bottom-full mb-1" : "top-full mt-1"
+                    }`}
                 >
                     {items.map((item) => {
                         const Icon = item.icon;
