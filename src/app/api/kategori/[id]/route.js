@@ -1,14 +1,7 @@
 import { query, jalankanTransaksi } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
-import { skemaKategori, isNamaKategoriDipakai } from "@/lib/kategori";
-import { bacaBodyJson, galat } from "@/lib/respons";
-
-// Mengubah teks id dari alamat menjadi angka. Jika bukan angka yang sah, hasilnya null.
-function parseId(value) {
-    const id = Number(value);
-
-    return Number.isInteger(id) && id > 0 ? id : null;
-}
+import { skemaKategori, isNamaKategoriDipakai, isKategoriMilik } from "@/lib/kategori";
+import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // PATCH /api/kategori/[id]: ubah nama, deskripsi, dan warna kategori.
 export async function PATCH(request, { params }) {
@@ -39,12 +32,9 @@ export async function PATCH(request, { params }) {
     const { nama, deskripsi, warna } = hasil.data;
 
     try {
-        const ditemukan = await query(
-            "SELECT 1 FROM kategori WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NULL",
-            [id, pengguna.id_pengguna]
-        );
-
-        if (ditemukan.rowCount === 0) {
+        // Kategori milik pengguna lain (atau yang sudah di sampah) dijawab "tidak ditemukan",
+        // supaya orang luar tidak bisa menebak keberadaannya.
+        if (!(await isKategoriMilik(pengguna.id_pengguna, id))) {
             return galat("Kategori tidak ditemukan", 404);
         }
 
@@ -66,8 +56,8 @@ export async function PATCH(request, { params }) {
     }
 }
 
-
 // DELETE /api/kategori/[id]: pindahkan kategori ke sampah (soft delete).
+// Semua tugas aktif di dalamnya ikut masuk sampah dan ditandai dihapus_bersama_kategori.
 export async function DELETE(request, { params }) {
     const pengguna = await ambilPenggunaAktif();
 

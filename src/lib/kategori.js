@@ -24,3 +24,13 @@ export async function isNamaKategoriDipakai(idPengguna, nama, excludeId = null) 
 
     return hasil.rowCount > 0;
 }
+
+// Memeriksa apakah kategori AKTIF ini milik pengguna tersebut.
+export async function isKategoriMilik(idPengguna, idKategori) {
+    const hasil = await query(
+        "SELECT 1 FROM kategori WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NULL",
+        [idKategori, idPengguna]
+    );
+
+    return hasil.rowCount > 0;
+}

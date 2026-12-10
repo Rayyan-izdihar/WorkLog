@@ -7,3 +7,28 @@ export function formatTanggal(isoDate) {
 
     return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
 }
+
+// Mengubah teks waktu "2026-12-25 14:30" menjadi "25 Des 2026, 14:30".
+export function formatWaktu(teksWaktu) {
+    const [tanggal, jam] = teksWaktu.split(" ");
+
+    return `${formatTanggal(tanggal)}, ${jam}`;
+}
+
+// Mengubah sisa hari menjadi teks dan "nada" warnanya.
+// nada: "terlambat" (merah), "segera" (kuning, hari ini atau besok), "aman" (masih lama).
+export function getInfoSisaHari(sisaHari) {
+    if (sisaHari < 0) {
+        return { teks: `Terlambat ${-sisaHari} hari`, nada: "terlambat" };
+    }
+
+    if (sisaHari === 0) {
+        return { teks: "Hari ini", nada: "segera" };
+    }
+
+    if (sisaHari === 1) {
+        return { teks: "Besok", nada: "segera" };
+    }
+
+    return { teks: `${sisaHari} hari lagi`, nada: "aman" };
+}
