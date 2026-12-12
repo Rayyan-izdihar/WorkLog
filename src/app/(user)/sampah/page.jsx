@@ -1,10 +1,40 @@
-import Card from "@/components/Card";
+import { query } from "@/lib/db";
+import { wajibLogin } from "@/lib/auth";
+import SampahManager from "@/components/sampah/SampahManager";
 
-// Halaman SEMENTARA. Diisi pada langkah 6.
-export default function SampahPage() {
-    return (
-        <Card>
-            <p className="text-ink-soft">Halaman Sampah akan dibuat pada langkah berikutnya.</p>
-        </Card>
+export default async function SampahPage() {
+    const pengguna = await wajibLogin("user");
+
+    // Kategori di sampah, beserta jumlah tugas yang ikut terhapus bersamanya.
+    // Waktu dikirim sebagai teks (sudah dalam WITA), tanggal tidak bergeser di browser.
+    const hasilKategori = await query(
+        `SELECT k.id_kategori, k.nama, k.warna,
+                TO_CHAR(k.dihapus_pada, 'YYYY-MM-DD HH24:MI') AS dihapus_pada,
+                COUNT(t.id_tugas)::int AS jumlah_tugas
+         FROM kategori k
+         LEFT JOIN tugas t ON t.id_kategori = k.id_kategori
+                          AND t.dihapus_pada IS NOT NULL
+                          AND t.dihapus_bersama_kategori = TRUE
+         WHERE k.id_pengguna = $1 AND k.dihapus_pada IS NOT NULL
+         GROUP BY k.id_kategori
+         ORDER BY k.dihapus_pada DESC`,
+        [pengguna.id_pengguna]
     );
+
+    // Tugas yang dihapus sendiri. Tugas yang ikut terhapus bersama kategori tidak ditampilkan di sini,
+    // melainkan di halaman detail kategorinya.
+    const hasilTugas = await query(
+        `SELECT t.id_tugas, t.judul, t.status,
+                TO_CHAR(t.deadline, 'YYYY-MM-DD') AS deadline,
+                TO_CHAR(t.dihapus_pada, 'YYYY-MM-DD HH24:MI') AS dihapus_pada,
+                k.nama AS nama_kategori, k.warna,
+                (k.dihapus_pada IS NOT NULL) AS kategori_terhapus
+         FROM tugas t
+         JOIN kategori k ON k.id_kategori = t.id_kategori
+         WHERE t.id_pengguna = $1 AND t.dihapus_pada IS NOT NULL AND t.dihapus_bersama_kategori = FALSE
+         ORDER BY t.dihapus_pada DESC, t.id_tugas DESC`,
+        [pengguna.id_pengguna]
+    );
+
+    return <SampahManager daftarKategori={hasilKategori.rows} daftarTugas={hasilTugas.rows} />;
 }

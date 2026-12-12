@@ -24,7 +24,7 @@ export default function KolomIsian({
     const jenisSebenarnya = adalahPassword && terlihat ? "text" : jenis;
 
     const kelasInput = `w-full rounded-control border border-line bg-mist py-3 text-ink placeholder:text-ink-soft/60 focus:border-brand-500 focus:bg-paper focus:outline-none ${
-        Ikon ? "pl-12" : "pl-4"
+        Ikon ? "[&::-ms-reveal]:hidden [&::-ms-clear]:hidden [&::-webkit-credentials-auto-fill-button]:hidden pl-12" : "pl-4"
     } ${adalahPassword ? "pr-12" : "pr-4"}`;
 
     const propsBersama = {

@@ -24,7 +24,7 @@ export default function Button({ variant = "primary", size = "md", loading = fal
             type="button"
             {...props}
             disabled={loading || props.disabled}
-            className={`inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
         >
             {loading ? <LoaderCircle className="size-5 animate-spin" /> : Icon && <Icon className="size-5" />}
             {children}
