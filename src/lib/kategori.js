@@ -8,12 +8,12 @@ export const skemaKategori = z.object({
     warna: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Warna tidak valid"),
 });
 
-// Memeriksa apakah pengguna sudah punya kategori AKTIF dengan nama yang sama
-// (huruf besar/kecil dianggap sama). excludeId dipakai saat edit
+// Mencari kategori AKTIF milik pengguna dengan nama yang sama (huruf besar/kecil dianggap sama).
+// Hasilnya id kategori tersebut, atau null jika tidak ada. excludeId dipakai saat edit
 // supaya kategori itu sendiri tidak dianggap kembar.
-export async function isNamaKategoriDipakai(idPengguna, nama, excludeId = null) {
+export async function cariKategoriAktifBernama(idPengguna, nama, excludeId = null) {
     const hasil = await query(
-        `SELECT 1 FROM kategori
+        `SELECT id_kategori FROM kategori
          WHERE id_pengguna = $1
            AND dihapus_pada IS NULL
            AND LOWER(nama) = LOWER($2)
@@ -22,7 +22,12 @@ export async function isNamaKategoriDipakai(idPengguna, nama, excludeId = null) 
         [idPengguna, nama, excludeId]
     );
 
-    return hasil.rowCount > 0;
+    return hasil.rows[0]?.id_kategori ?? null;
+}
+
+// Memeriksa apakah pengguna sudah punya kategori AKTIF dengan nama yang sama.
+export async function isNamaKategoriDipakai(idPengguna, nama, excludeId = null) {
+    return (await cariKategoriAktifBernama(idPengguna, nama, excludeId)) !== null;
 }
 
 // Memeriksa apakah kategori AKTIF ini milik pengguna tersebut.
@@ -33,4 +38,4 @@ export async function isKategoriMilik(idPengguna, idKategori) {
     );
 
     return hasil.rowCount > 0;
-}
+}
