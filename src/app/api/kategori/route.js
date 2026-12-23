@@ -1,6 +1,7 @@
 import { query } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
 import { skemaKategori, isNamaKategoriDipakai } from "@/lib/kategori";
+import { isFolderMilik } from "@/lib/folder";
 import { bacaBodyJson, galat } from "@/lib/respons";
 
 // POST /api/kategori: tambah kategori baru milik pengguna yang login.
@@ -17,22 +18,29 @@ export async function POST(request) {
         nama: String(body.nama ?? ""),
         deskripsi: String(body.deskripsi ?? ""),
         warna: String(body.warna ?? ""),
+        id_folder: String(body.id_folder ?? ""),
     });
 
     if (!hasil.success) {
         return galat(hasil.error.issues[0].message, 400);
     }
 
-    const { nama, deskripsi, warna } = hasil.data;
+    const { nama, deskripsi, warna, id_folder } = hasil.data;
 
     try {
         if (await isNamaKategoriDipakai(pengguna.id_pengguna, nama)) {
             return galat("Nama kategori sudah dipakai", 409);
         }
 
-        // Deskripsi kosong disimpan sebagai NULL.
-        await query("INSERT INTO kategori (id_pengguna, nama, deskripsi, warna) VALUES ($1, $2, $3, $4)", [
+        // Folder tujuan (jika dipilih) harus milik pengguna sendiri.
+        if (id_folder && !(await isFolderMilik(pengguna.id_pengguna, id_folder))) {
+            return galat("Folder tidak ditemukan", 404);
+        }
+
+        // Deskripsi kosong disimpan sebagai NULL. id_folder null = tanpa folder.
+        await query("INSERT INTO kategori (id_pengguna, id_folder, nama, deskripsi, warna) VALUES ($1, $2, $3, $4, $5)", [
             pengguna.id_pengguna,
+            id_folder,
             nama,
             deskripsi || null,
             warna,
@@ -43,4 +51,4 @@ export async function POST(request) {
         console.error("Gagal menambah kategori:", error);
         return galat("Terjadi kesalahan pada server", 500);
     }
-}
+}

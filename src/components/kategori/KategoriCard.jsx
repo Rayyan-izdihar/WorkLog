@@ -45,7 +45,8 @@ function getInfoDeadline(kategori) {
 // Area tautan ke daftar tugas HANYA bagian atas (header + deskripsi), dibatasi garis pemisah.
 // Statistik dan info deadline di bawah garis bukan bagian dari tautan.
 // Menu titik tiga diberi relative z-10 agar tetap bisa diklik di atas tautan.
-export default function KategoriCard({ kategori, onEdit, onHapus }) {
+// letak (opsional): nama folder, ditampilkan kecil di bawah nama. Dipakai saat melihat "Semua kategori".
+export default function KategoriCard({ kategori, letak = null, onEdit, onHapus }) {
     const infoDeadline = getInfoDeadline(kategori);
     const IkonDeadline = infoDeadline.ikon;
 
@@ -71,9 +72,18 @@ export default function KategoriCard({ kategori, onEdit, onHapus }) {
                         <Folder className="size-6" />
                     </span>
 
-                    <h2 className="min-w-0 flex-1 truncate text-lg font-semibold" title={kategori.nama}>
-                        {kategori.nama}
-                    </h2>
+                    <div className="min-w-0 flex-1">
+                        <h2 className="truncate text-lg font-semibold" title={kategori.nama}>
+                            {kategori.nama}
+                        </h2>
+
+                        {letak && (
+                            <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-ink-soft" title={letak}>
+                                <Folder className="size-3.5 shrink-0" />
+                                {letak}
+                            </p>
+                        )}
+                    </div>
 
                     <ActionMenu
                         label={`Menu kategori ${kategori.nama}`}
@@ -133,4 +143,4 @@ export default function KategoriCard({ kategori, onEdit, onHapus }) {
             </div>
         </Card>
     );
-}
+}

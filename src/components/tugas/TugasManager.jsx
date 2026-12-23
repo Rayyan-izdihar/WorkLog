@@ -8,13 +8,35 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
+import MenuUrutkan from "@/components/MenuUrutkan";
 import Modal from "@/components/Modal";
 import { useToast } from "@/components/layout/ToastProvider";
 import FormTugas from "@/components/tugas/FormTugas";
 import TugasTabel from "@/components/tugas/TugasTabel";
+import useUrutan from "@/hooks/useUrutan";
 import { kirimJson } from "@/lib/kirimJson";
+import { urutkanDaftar } from "@/lib/urutan";
 
 const FILTER_STATUS = ["Semua", "Belum", "Proses", "Selesai"];
+
+const PILIHAN_URUTAN = [
+    { kunci: "deadline", label: "Deadline" },
+    { kunci: "judul", label: "Judul" },
+    { kunci: "status", label: "Status" },
+    { kunci: "dibuat", label: "Tanggal dibuat" },
+];
+
+const BAWAAN_URUTAN = { kunci: "deadline", arah: "asc" };
+const KUNCI_URUTAN = PILIHAN_URUTAN.map((pilihan) => pilihan.kunci);
+const URUTAN_STATUS = { Belum: 0, Proses: 1, Selesai: 2 };
+
+// Nilai yang dibandingkan untuk tiap pilihan urutan. id_tugas dipakai sebagai urutan dibuat (makin besar makin baru).
+const AMBIL_NILAI = {
+    deadline: (tugas) => tugas.deadline,
+    judul: (tugas) => tugas.judul,
+    status: (tugas) => URUTAN_STATUS[tugas.status],
+    dibuat: (tugas) => tugas.id_tugas,
+};
 
 // Mengatur seluruh isi halaman /kategori/[id]: info kategori, filter dan urutan,
 // tabel tugas, pop-up tambah/edit, dan konfirmasi hapus.
@@ -28,7 +50,8 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
     const [tugasDihapus, setTugasDihapus] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [filterStatus, setFilterStatus] = useState("Semua");
-    const [urutan, setUrutan] = useState("deadline");
+    // Pilihan urutan diingat di browser, jadi tidak kembali ke bawaan saat pindah halaman.
+    const [urutan, ubahUrutan] = useUrutan("tugas", BAWAAN_URUTAN, KUNCI_URUTAN);
 
     function handleSaved(pesan) {
         setFormTarget(null);
@@ -56,11 +79,12 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
         return status === "Semua" ? daftarTugas.length : daftarTugas.filter((tugas) => tugas.status === status).length;
     }
 
-    const tugasTampil = daftarTugas
-        .filter((tugas) => filterStatus === "Semua" || tugas.status === filterStatus)
-        .sort((a, b) =>
-            urutan === "terbaru" ? b.id_tugas - a.id_tugas : a.deadline.localeCompare(b.deadline) || a.id_tugas - b.id_tugas
-        );
+    const tugasTampil = urutkanDaftar(
+        daftarTugas.filter((tugas) => filterStatus === "Semua" || tugas.status === filterStatus),
+        AMBIL_NILAI[urutan.kunci],
+        urutan.arah,
+        (tugas) => tugas.judul
+    );
 
     const isEditing = formTarget !== null && formTarget !== "new";
 
@@ -69,6 +93,9 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
             <Breadcrumb
                 items={[
                     { label: "Semua kategori", href: "/kategori" },
+                    ...(kategori.id_folder
+                        ? [{ label: kategori.nama_folder, href: `/kategori?folder=${kategori.id_folder}` }]
+                        : []),
                     { label: kategori.nama },
                 ]}
             />
@@ -122,17 +149,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
                             ))}
                         </div>
 
-                        <label className="flex items-center gap-3 text-sm text-ink-soft">
-                            Urutkan
-                            <select
-                                value={urutan}
-                                onChange={(e) => setUrutan(e.target.value)}
-                                className="cursor-pointer rounded-control border border-line bg-paper px-3 py-2 text-ink focus:border-brand-500 focus:outline-none"
-                            >
-                                <option value="deadline">Deadline terdekat</option>
-                                <option value="terbaru">Terbaru dibuat</option>
-                            </select>
-                        </label>
+                        <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
                     </div>
 
                     {tugasTampil.length === 0 ? (
@@ -177,4 +194,4 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
             />
         </div>
     );
-}
+}

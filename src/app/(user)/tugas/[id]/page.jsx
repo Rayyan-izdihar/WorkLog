@@ -23,9 +23,10 @@ export default async function DetailTugasPage({ params }) {
                 TO_CHAR(t.dibuat_pada, 'YYYY-MM-DD HH24:MI') AS dibuat_pada,
                 TO_CHAR(t.diubah_pada, 'YYYY-MM-DD HH24:MI') AS diubah_pada,
                 TO_CHAR(t.selesai_pada, 'YYYY-MM-DD HH24:MI') AS selesai_pada,
-                k.nama AS nama_kategori, k.warna AS warna_kategori
+                k.nama AS nama_kategori, k.warna AS warna_kategori, k.id_folder, f.nama AS nama_folder
          FROM tugas t
          JOIN kategori k ON k.id_kategori = t.id_kategori
+         LEFT JOIN folder f ON f.id_folder = k.id_folder
          WHERE t.id_tugas = $1 AND t.id_pengguna = $2 AND t.dihapus_pada IS NULL`,
         [id, pengguna.id_pengguna]
     );
@@ -37,13 +38,16 @@ export default async function DetailTugasPage({ params }) {
     }
 
     // Semua kategori aktif, untuk memindahkan tugas lewat formulir edit.
+    // Kategori dalam folder ditulis "Folder / Kategori" supaya mudah dibedakan.
     const hasilDaftarKategori = await query(
-        `SELECT id_kategori, nama
-         FROM kategori
-         WHERE id_pengguna = $1 AND dihapus_pada IS NULL
-         ORDER BY nama`,
+        `SELECT k.id_kategori,
+                CASE WHEN f.nama IS NULL THEN k.nama ELSE f.nama || ' / ' || k.nama END AS nama
+         FROM kategori k
+         LEFT JOIN folder f ON f.id_folder = k.id_folder
+         WHERE k.id_pengguna = $1 AND k.dihapus_pada IS NULL
+         ORDER BY 2`,
         [pengguna.id_pengguna]
     );
 
     return <TugasDetail tugas={tugas} daftarKategori={hasilDaftarKategori.rows} />;
-}
+}

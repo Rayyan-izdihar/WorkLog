@@ -16,9 +16,10 @@ export default async function DaftarTugasPage({ params }) {
 
     // Kategori milik pengguna lain, atau yang sudah di sampah, dianggap tidak ada.
     const hasilKategori = await query(
-        `SELECT id_kategori, nama, deskripsi, warna
-         FROM kategori
-         WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NULL`,
+        `SELECT k.id_kategori, k.nama, k.deskripsi, k.warna, k.id_folder, f.nama AS nama_folder
+         FROM kategori k
+         LEFT JOIN folder f ON f.id_folder = k.id_folder
+         WHERE k.id_kategori = $1 AND k.id_pengguna = $2 AND k.dihapus_pada IS NULL`,
         [id, pengguna.id_pengguna]
     );
 
@@ -40,11 +41,14 @@ export default async function DaftarTugasPage({ params }) {
     );
 
     // Semua kategori aktif, untuk pilihan kategori di formulir tugas.
+    // Kategori dalam folder ditulis "Folder / Kategori" supaya mudah dibedakan.
     const hasilDaftarKategori = await query(
-        `SELECT id_kategori, nama
-         FROM kategori
-         WHERE id_pengguna = $1 AND dihapus_pada IS NULL
-         ORDER BY nama`,
+        `SELECT k.id_kategori,
+                CASE WHEN f.nama IS NULL THEN k.nama ELSE f.nama || ' / ' || k.nama END AS nama
+         FROM kategori k
+         LEFT JOIN folder f ON f.id_folder = k.id_folder
+         WHERE k.id_pengguna = $1 AND k.dihapus_pada IS NULL
+         ORDER BY 2`,
         [pengguna.id_pengguna]
     );
 
@@ -55,4 +59,4 @@ export default async function DaftarTugasPage({ params }) {
             daftarKategori={hasilDaftarKategori.rows}
         />
     );
-}
+}

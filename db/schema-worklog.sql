@@ -17,19 +17,31 @@ CREATE TABLE pengguna (
   dibuat_pada     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
--- Tabel 2: kategori tugas (contoh: Tugas Semester 1, Task Kantor)
-CREATE TABLE kategori (
-  id_kategori SERIAL       PRIMARY KEY,
+-- Tabel 2: folder untuk mengelompokkan kategori (contoh: Kuliah, Kerja, Pribadi)
+CREATE TABLE folder (
+  id_folder   SERIAL       PRIMARY KEY,
   id_pengguna INT          NOT NULL REFERENCES pengguna(id_pengguna) ON DELETE CASCADE,
-  nama        VARCHAR(100) NOT NULL,
-  deskripsi   VARCHAR(255),
-  warna       VARCHAR(7)   NOT NULL DEFAULT '#3B82F6', -- kode hex
+  nama        VARCHAR(50)  NOT NULL,
+  disematkan  BOOLEAN      NOT NULL DEFAULT FALSE,      -- TRUE = tampil di bagian DISEMATKAN
   dibuat_pada TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-  diubah_pada TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-  dihapus_pada TIMESTAMPTZ                              -- NULL = aktif, terisi = ada di sampah
+  diubah_pada TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
--- Tabel 3: tugas
+-- Tabel 3: kategori tugas (contoh: Tugas Semester 1, Task Kantor)
+CREATE TABLE kategori (
+  id_kategori      SERIAL       PRIMARY KEY,
+  id_pengguna      INT          NOT NULL REFERENCES pengguna(id_pengguna) ON DELETE CASCADE,
+  id_folder        INT          REFERENCES folder(id_folder) ON DELETE SET NULL, -- NULL = tanpa folder
+  nama             VARCHAR(100) NOT NULL,
+  deskripsi        VARCHAR(255),
+  warna            VARCHAR(7)   NOT NULL DEFAULT '#3B82F6', -- kode hex
+  nama_folder_asal VARCHAR(50),                             -- nama folder saat kategori dihapus; dipakai membuat ulang folder yang sudah tidak ada
+  dibuat_pada      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+  diubah_pada      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+  dihapus_pada     TIMESTAMPTZ                              -- NULL = aktif, terisi = ada di sampah
+);
+
+-- Tabel 4: tugas
 CREATE TABLE tugas (
   id_tugas                 SERIAL       PRIMARY KEY,
   id_pengguna              INT          NOT NULL REFERENCES pengguna(id_pengguna) ON DELETE CASCADE,
@@ -50,7 +62,7 @@ CREATE TABLE tugas (
   dihapus_pada             TIMESTAMPTZ                   -- NULL = aktif, terisi = ada di sampah
 );
 
--- Tabel 4: saran dan rekomendasi dari user untuk pengembangan website
+-- Tabel 5: saran dan rekomendasi dari user untuk pengembangan website
 CREATE TABLE saran (
   id_saran    SERIAL       PRIMARY KEY,
   id_pengguna INT          REFERENCES pengguna(id_pengguna) ON DELETE SET NULL,

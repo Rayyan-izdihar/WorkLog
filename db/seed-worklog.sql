@@ -23,6 +23,9 @@
 
 SET TIME ZONE 'Asia/Makassar';
 
+-- Satu transaksi: NOW() seragam dan batal semua jika ada yang gagal.
+BEGIN;
+
 
 -- ------------------------------------------------------------
 -- 1. PENGGUNA
@@ -38,34 +41,118 @@ VALUES
 
 
 -- ------------------------------------------------------------
--- 2. KATEGORI
+-- 2. FOLDER
+-- 10 folder per user (ID 1-10: user 2, 11-20: user 3,
+-- 21-30: user 4, 31-40: user 5). Sebagian disematkan.
+-- ------------------------------------------------------------
+INSERT INTO folder
+  (id_folder, id_pengguna, nama, disematkan, dibuat_pada, diubah_pada)
+VALUES
+  -- User 2
+  (1,  2, 'Kuliah',            TRUE,  NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (2,  2, 'Karier',            TRUE,  NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (3,  2, 'Organisasi Kampus', FALSE, NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (4,  2, 'Magang',            FALSE, NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (5,  2, 'Freelance',         TRUE,  NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (6,  2, 'Pribadi',           FALSE, NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (7,  2, 'Proyek',            FALSE, NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (8,  2, 'Sertifikasi',       FALSE, NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (9,  2, 'Lomba',             FALSE, NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+  (10, 2, 'Arsip',             FALSE, NOW() - INTERVAL '73 days', NOW() - INTERVAL '73 days'),
+
+  -- User 3
+  (11, 3, 'Kuliah',            TRUE,  NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (12, 3, 'Karier',            FALSE, NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (13, 3, 'Organisasi Kampus', TRUE,  NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (14, 3, 'Magang',            FALSE, NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (15, 3, 'Freelance',         FALSE, NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (16, 3, 'Pribadi',           FALSE, NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (17, 3, 'Riset',             FALSE, NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (18, 3, 'Kepanitiaan',       TRUE,  NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (19, 3, 'Beasiswa',          FALSE, NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+  (20, 3, 'Kesehatan',         FALSE, NOW() - INTERVAL '46 days', NOW() - INTERVAL '46 days'),
+
+  -- User 4
+  (21, 4, 'Kuliah',            TRUE,  NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (22, 4, 'Karier',            FALSE, NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (23, 4, 'Organisasi Kampus', FALSE, NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (24, 4, 'Magang',            FALSE, NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (25, 4, 'Freelance',         FALSE, NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (26, 4, 'Pribadi',           TRUE,  NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (27, 4, 'Keluarga',          FALSE, NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (28, 4, 'Olahraga',          FALSE, NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (29, 4, 'Belajar Bahasa',    FALSE, NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+  (30, 4, 'Keuangan',          FALSE, NOW() - INTERVAL '85 days', NOW() - INTERVAL '85 days'),
+
+  -- User 5
+  (31, 5, 'Kuliah',            FALSE, NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (32, 5, 'Karier',            TRUE,  NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (33, 5, 'Organisasi Kampus', FALSE, NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (34, 5, 'Magang',            TRUE,  NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (35, 5, 'Freelance',         FALSE, NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (36, 5, 'Pribadi',           FALSE, NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (37, 5, 'Pelatihan',         FALSE, NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (38, 5, 'Rumah',             FALSE, NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (39, 5, 'Keuangan',          FALSE, NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days'),
+  (40, 5, 'Komunitas',         FALSE, NOW() - INTERVAL '17 days', NOW() - INTERVAL '17 days');
+
+
+-- ------------------------------------------------------------
+-- 3. KATEGORI
 -- User 2: kategori kuliah, kerja, pribadi, dan kategori sampah.
 -- User 3 dan 5: data tambahan untuk dashboard agregat admin.
+-- id_folder NULL = tanpa folder. nama_folder_asal hanya terisi
+-- pada kategori di sampah yang sebelumnya berada dalam folder.
 -- ------------------------------------------------------------
 INSERT INTO kategori
-  (id_kategori, id_pengguna, nama,                   deskripsi,                                                    warna,     dibuat_pada,                diubah_pada,                dihapus_pada)
+  (id_kategori, id_pengguna, nama,                   deskripsi,                                                    warna,     dibuat_pada,                diubah_pada,                dihapus_pada, id_folder, nama_folder_asal)
 VALUES
-  (1,           2,           'Kuliah Semester 5',    'Tugas perkuliahan dan kegiatan akademik.',                   '#4F46E5', NOW() - INTERVAL '70 days', NOW() - INTERVAL '2 days',  NULL),
-  (2,           2,           'Proyek WorkLog',       'Pengembangan website dan persiapan demonstrasi.',            '#0D9488', NOW() - INTERVAL '55 days', NOW() - INTERVAL '1 day',   NULL),
-  (3,           2,           'Pekerjaan Freelance',  'Pekerjaan desain dan pengembangan untuk klien.',             '#F59E0B', NOW() - INTERVAL '42 days', NOW() - INTERVAL '3 days',  NULL),
-  (4,           2,           'Pribadi',              'Agenda dan kebutuhan pribadi.',                              '#EC4899', NOW() - INTERVAL '35 days', NOW() - INTERVAL '5 days',  NULL),
-  (5,           2,           'Persiapan Portofolio', 'Kumpulan pekerjaan untuk portofolio.',                       '#8B5CF6', NOW() - INTERVAL '30 days', NOW() - INTERVAL '30 days', NULL),
+  (1,           2,           'Kuliah Semester 5',    'Tugas perkuliahan dan kegiatan akademik.',                   '#4F46E5', NOW() - INTERVAL '70 days', NOW() - INTERVAL '2 days',  NULL, 1, NULL),
+  (2,           2,           'Proyek WorkLog',       'Pengembangan website dan persiapan demonstrasi.',            '#0D9488', NOW() - INTERVAL '55 days', NOW() - INTERVAL '1 day',   NULL, 7, NULL),
+  (3,           2,           'Pekerjaan Freelance',  'Pekerjaan desain dan pengembangan untuk klien.',             '#F59E0B', NOW() - INTERVAL '42 days', NOW() - INTERVAL '3 days',  NULL, 5, NULL),
+  (4,           2,           'Pribadi',              'Agenda dan kebutuhan pribadi.',                              '#EC4899', NOW() - INTERVAL '35 days', NOW() - INTERVAL '5 days',  NULL, 6, NULL),
+  (5,           2,           'Persiapan Portofolio', 'Kumpulan pekerjaan untuk portofolio.',                       '#8B5CF6', NOW() - INTERVAL '30 days', NOW() - INTERVAL '30 days', NULL, 2, NULL),
 
   -- Kategori terhapus dengan tugas yang ikut terhapus.
-  (6,           2,           'Proyek Lama',          'Kategori arsip untuk menguji restore kategori.',             '#64748B', NOW() - INTERVAL '28 days', NOW() - INTERVAL '8 days',  NOW() - INTERVAL '8 days'),
+  (6,           2,           'Proyek Lama',          'Kategori arsip untuk menguji restore kategori.',             '#64748B', NOW() - INTERVAL '28 days', NOW() - INTERVAL '8 days',  NOW() - INTERVAL '8 days', 7, 'Proyek'),
 
   -- Nama sama dengan kategori aktif (ID 4): restore kategori ini harus ditolak.
-  (7,           2,           'Pribadi',              'Kategori terhapus untuk menguji konflik nama saat restore.', '#DB2777', NOW() - INTERVAL '24 days', NOW() - INTERVAL '6 days',  NOW() - INTERVAL '6 days'),
-  (8,           3,           'Perkuliahan',          'Tugas kuliah Alya.',                                         '#2563EB', NOW() - INTERVAL '45 days', NOW() - INTERVAL '1 day',   NULL),
-  (9,           3,           'Organisasi',           'Agenda organisasi kampus.',                                  '#16A34A', NOW() - INTERVAL '32 days', NOW() - INTERVAL '4 days',  NULL),
-  (10,          5,           'Pekerjaan',            'Task pekerjaan Dika.',                                       '#EA580C', NOW() - INTERVAL '15 days', NOW() - INTERVAL '2 days',  NULL),
+  (7,           2,           'Pribadi',              'Kategori terhapus untuk menguji konflik nama saat restore.', '#DB2777', NOW() - INTERVAL '24 days', NOW() - INTERVAL '6 days',  NOW() - INTERVAL '6 days', 6, 'Pribadi'),
+  (8,           3,           'Perkuliahan',          'Tugas kuliah Alya.',                                         '#2563EB', NOW() - INTERVAL '45 days', NOW() - INTERVAL '1 day',   NULL, 11, NULL),
+  (9,           3,           'Organisasi',           'Agenda organisasi kampus.',                                  '#16A34A', NOW() - INTERVAL '32 days', NOW() - INTERVAL '4 days',  NULL, 13, NULL),
+  (10,          5,           'Pekerjaan',            'Task pekerjaan Dika.',                                       '#EA580C', NOW() - INTERVAL '15 days', NOW() - INTERVAL '2 days',  NULL, 32, NULL),
 
   -- Kategori terhapus milik user lain untuk pengujian isolasi data.
-  (11,          3,           'Arsip Organisasi',     'Kategori sampah milik Alya.',                                '#64748B', NOW() - INTERVAL '20 days', NOW() - INTERVAL '10 days', NOW() - INTERVAL '10 days');
+  (11,          3,           'Arsip Organisasi',     'Kategori sampah milik Alya.',                                '#64748B', NOW() - INTERVAL '20 days', NOW() - INTERVAL '10 days', NOW() - INTERVAL '10 days', 13, 'Organisasi Kampus');
+
+-- Kategori tambahan.
+INSERT INTO kategori
+  (id_kategori, id_pengguna, nama, deskripsi, warna, dibuat_pada, diubah_pada, dihapus_pada, id_folder, nama_folder_asal)
+VALUES
+  -- Aktif tanpa folder.
+  (12, 2, 'Belajar Mandiri', 'Materi yang dipelajari di luar perkuliahan.', '#0EA5E9', NOW() - INTERVAL '26 days', NOW() - INTERVAL '2 days', NULL, NULL, NULL),
+  -- Aktif, semua tugas sudah selesai.
+  (13, 2, 'Panitia Seminar', 'Persiapan seminar himpunan mahasiswa.', '#22C55E', NOW() - INTERVAL '40 days', NOW() - INTERVAL '13 days', NULL, 3, NULL),
+  -- Aktif, belum memiliki tugas.
+  (14, 2, 'Persiapan Magang', 'Berkas dan agenda pendaftaran magang.', '#6366F1', NOW() - INTERVAL '4 days', NOW() - INTERVAL '4 days', NULL, 4, NULL),
+  -- Aktif tanpa folder.
+  (17, 3, 'Catatan Harian', 'Agenda ringan sehari-hari.', '#F43F5E', NOW() - INTERVAL '22 days', NOW() - INTERVAL '1 day', NULL, NULL, NULL),
+  (18, 3, 'Persiapan Beasiswa', 'Dokumen dan jadwal pendaftaran beasiswa.', '#A855F7', NOW() - INTERVAL '19 days', NOW() - INTERVAL '1 day', NULL, 19, NULL),
+  -- Aktif tanpa folder.
+  (20, 5, 'Urusan Pribadi', 'Keperluan di luar pekerjaan.', '#14B8A6', NOW() - INTERVAL '12 days', NOW() - INTERVAL '1 day', NULL, NULL, NULL),
+  -- Aktif, belum memiliki tugas.
+  (21, 5, 'Pelatihan Kerja', 'Jadwal dan materi pelatihan.', '#EAB308', NOW() - INTERVAL '3 days', NOW() - INTERVAL '3 days', NULL, 37, NULL),
+  -- Sampah: folder "Semester Lalu" dihapus.
+  (15, 2, 'Tugas Semester 4', 'Tugas perkuliahan semester sebelumnya.', '#78716C', NOW() - INTERVAL '65 days', NOW() - INTERVAL '12 days', NOW() - INTERVAL '12 days', NULL, 'Semester Lalu'),
+  (16, 2, 'Praktikum Semester 4', 'Laporan praktikum semester sebelumnya.', '#A16207', NOW() - INTERVAL '63 days', NOW() - INTERVAL '12 days', NOW() - INTERVAL '12 days', NULL, 'Semester Lalu'),
+  -- Sampah: folder "Kegiatan Lama" dihapus.
+  (19, 3, 'Panitia Dies Natalis', 'Persiapan acara dies natalis.', '#DC2626', NOW() - INTERVAL '30 days', NOW() - INTERVAL '9 days', NOW() - INTERVAL '9 days', NULL, 'Kegiatan Lama'),
+  -- Sampah: folder "Proyek Kontrak" dihapus.
+  (22, 5, 'Kontrak Klien Lama', 'Pekerjaan dari kontrak yang sudah berakhir.', '#475569', NOW() - INTERVAL '14 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days', NULL, 'Proyek Kontrak');
 
 
 -- ------------------------------------------------------------
--- 3. TUGAS
+-- 4. TUGAS
 -- Data aktif user 2 mencakup:
 --   * Belum, Proses, Selesai
 --   * Mudah, Sedang, Sulit, dan tanpa level
@@ -105,8 +192,7 @@ VALUES
   (21,       2,           4,           'Memperbarui CV',                              'Memperbarui pengalaman proyek dan keterampilan.',                              'Sedang', CURRENT_DATE - 7,  'Selesai', NOW() - INTERVAL '6 days',  NULL,                    FALSE,                    NOW() - INTERVAL '18 days', NOW() - INTERVAL '6 days',  NULL),
   (22,       2,           4,           'Membayar tagihan bulanan',                    'Memeriksa dan menyelesaikan tagihan rutin.',                                   'Mudah',  CURRENT_DATE,      'Belum',   NULL,                       'hari_ini',              FALSE,                    NOW() - INTERVAL '2 days',  NOW() - INTERVAL '1 day',   NULL),
 
-  -- Kategori Persiapan Portofolio: aktif tetapi belum memiliki tugas.
-
+  -- Kategori Persiapan Portofolio: seluruh tugasnya sudah selesai.
   -- Berguna untuk menguji PDF kategori tanpa tugas belum selesai.
   (23,       2,           5,           'Menyelesaikan halaman profil portofolio',     'Halaman profil sudah selesai dibuat dan siap ditinjau.',                       'Sedang', CURRENT_DATE - 11, 'Selesai', NOW() - INTERVAL '9 days',  NULL,                    FALSE,                    NOW() - INTERVAL '20 days', NOW() - INTERVAL '9 days',  NULL),
 
@@ -134,9 +220,48 @@ VALUES
   (34,       5,           10,          'Mengirim hasil pekerjaan kepada supervisor',  'Memeriksa hasil akhir sebelum dikirim.',                                       'Sulit',  CURRENT_DATE - 2,  'Belum',   NULL,                       NULL,                    FALSE,                    NOW() - INTERVAL '6 days',  NOW() - INTERVAL '2 days',  NULL),
   (35,       5,           10,          'Mengikuti briefing tim',                      'Mengikuti briefing dan mencatat tindak lanjut.',                               'Mudah',  CURRENT_DATE - 10, 'Selesai', NOW() - INTERVAL '8 days',  NULL,                    FALSE,                    NOW() - INTERVAL '18 days', NOW() - INTERVAL '8 days',  NULL);
 
+-- Tugas tambahan untuk folder dan sampah.
+INSERT INTO tugas
+  (id_tugas, id_pengguna, id_kategori, judul, deskripsi, level, deadline, status, selesai_pada, notifikasi_dibaca_tahap, dihapus_bersama_kategori, dibuat_pada, diubah_pada, dihapus_pada)
+VALUES
+  -- Belajar Mandiri (tanpa folder)
+  (36, 2, 12, 'Mempelajari dasar Docker', 'Mencoba image, container, dan volume.', 'Sedang', CURRENT_DATE + 7, 'Belum', NULL, NULL, FALSE, NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days', NULL),
+  (37, 2, 12, 'Mengikuti tutorial Git branching', 'Latihan branch, merge, dan penyelesaian konflik.', NULL, CURRENT_DATE + 1, 'Proses', NULL, NULL, FALSE, NOW() - INTERVAL '6 days', NOW() - INTERVAL '2 days', NULL),
+  (38, 2, 12, 'Membaca dokumentasi PostgreSQL', 'Mempelajari constraint dan transaksi.', 'Mudah', CURRENT_DATE - 1, 'Belum', NULL, NULL, FALSE, NOW() - INTERVAL '9 days', NOW() - INTERVAL '2 days', NULL),
+  -- Panitia Seminar (semua selesai)
+  (39, 2, 13, 'Menyusun rundown seminar', 'Menentukan urutan acara dan penanggung jawab.', 'Sedang', CURRENT_DATE - 22, 'Selesai', NOW() - INTERVAL '23 days', NULL, FALSE, NOW() - INTERVAL '35 days', NOW() - INTERVAL '23 days', NULL),
+  (40, 2, 13, 'Mengirim undangan pemateri', 'Mengirim surat undangan kepada pemateri.', 'Mudah', CURRENT_DATE - 14, 'Selesai', NOW() - INTERVAL '13 days', NULL, FALSE, NOW() - INTERVAL '30 days', NOW() - INTERVAL '13 days', NULL),
+  -- Sampah: ikut terhapus karena folder Semester Lalu dihapus
+  (41, 2, 15, 'Mengumpulkan laporan akhir semester', 'Laporan akhir mata kuliah semester 4.', 'Sulit', CURRENT_DATE - 30, 'Selesai', NOW() - INTERVAL '31 days', NULL, TRUE, NOW() - INTERVAL '50 days', NOW() - INTERVAL '12 days', NOW() - INTERVAL '12 days'),
+  (42, 2, 15, 'Melengkapi catatan struktur data', 'Merapikan catatan stack, queue, dan tree.', 'Sedang', CURRENT_DATE - 13, 'Belum', NULL, NULL, TRUE, NOW() - INTERVAL '45 days', NOW() - INTERVAL '12 days', NOW() - INTERVAL '12 days'),
+  (43, 2, 16, 'Merevisi laporan praktikum jaringan', 'Memperbaiki bagian analisis hasil.', NULL, CURRENT_DATE - 10, 'Proses', NULL, NULL, TRUE, NOW() - INTERVAL '40 days', NOW() - INTERVAL '12 days', NOW() - INTERVAL '12 days'),
+  -- Sampah: dihapus sendiri, kategori induk masih aktif
+  (44, 2, 1, 'Menyalin jadwal kuliah lama', 'Jadwal sudah tidak dipakai.', 'Mudah', CURRENT_DATE - 16, 'Selesai', NOW() - INTERVAL '17 days', NULL, FALSE, NOW() - INTERVAL '25 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days'),
+  (45, 2, 2, 'Mencoba palet warna alternatif', 'Eksperimen warna yang batal dipakai.', NULL, CURRENT_DATE + 7, 'Belum', NULL, NULL, FALSE, NOW() - INTERVAL '6 days', NOW() - INTERVAL '3 days', NOW() - INTERVAL '3 days'),
+  -- User 3: Catatan Harian (tanpa folder)
+  (46, 3, 17, 'Membeli perlengkapan kuliah', 'Membeli buku catatan dan alat tulis.', 'Mudah', CURRENT_DATE, 'Belum', NULL, NULL, FALSE, NOW() - INTERVAL '3 days', NOW() - INTERVAL '1 day', NULL),
+  (47, 3, 17, 'Merapikan folder unduhan', 'Menghapus berkas ganda di laptop.', NULL, CURRENT_DATE + 7, 'Belum', NULL, NULL, FALSE, NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days', NULL),
+  -- User 3: Persiapan Beasiswa
+  (48, 3, 18, 'Menulis esai motivasi', 'Menyusun draf esai untuk pendaftaran.', 'Sulit', CURRENT_DATE + 7, 'Proses', NULL, NULL, FALSE, NOW() - INTERVAL '10 days', NOW() - INTERVAL '1 day', NULL),
+  (49, 3, 18, 'Meminta surat rekomendasi', 'Menghubungi dosen pembimbing akademik.', 'Sedang', CURRENT_DATE - 4, 'Selesai', NOW() - INTERVAL '5 days', NULL, FALSE, NOW() - INTERVAL '15 days', NOW() - INTERVAL '5 days', NULL),
+  (50, 3, 18, 'Melegalisir transkrip nilai', 'Mengurus legalisir di bagian akademik.', 'Mudah', CURRENT_DATE + 1, 'Belum', NULL, 'besok', FALSE, NOW() - INTERVAL '7 days', NOW() - INTERVAL '1 day', NULL),
+  -- User 3: tugas dihapus sendiri
+  (51, 3, 8, 'Mencetak ulang materi lama', 'Materi sudah tersedia dalam bentuk digital.', 'Mudah', CURRENT_DATE + 4, 'Belum', NULL, NULL, FALSE, NOW() - INTERVAL '8 days', NOW() - INTERVAL '4 days', NOW() - INTERVAL '4 days'),
+  -- User 3: ikut terhapus karena folder Kegiatan Lama dihapus
+  (52, 3, 19, 'Menghubungi calon sponsor', 'Mengirim proposal kepada calon sponsor.', 'Sulit', CURRENT_DATE - 5, 'Proses', NULL, NULL, TRUE, NOW() - INTERVAL '25 days', NOW() - INTERVAL '9 days', NOW() - INTERVAL '9 days'),
+  (53, 3, 19, 'Memesan konsumsi acara', 'Mencari vendor konsumsi.', 'Sedang', CURRENT_DATE - 3, 'Belum', NULL, NULL, TRUE, NOW() - INTERVAL '20 days', NOW() - INTERVAL '9 days', NOW() - INTERVAL '9 days'),
+  -- User 5: Urusan Pribadi (tanpa folder)
+  (54, 5, 20, 'Memperpanjang SIM', 'Menyiapkan dokumen perpanjangan.', NULL, CURRENT_DATE + 7, 'Belum', NULL, NULL, FALSE, NOW() - INTERVAL '8 days', NOW() - INTERVAL '1 day', NULL),
+  (55, 5, 20, 'Membayar iuran komunitas', 'Iuran bulanan komunitas.', 'Mudah', CURRENT_DATE - 6, 'Selesai', NOW() - INTERVAL '6 days', NULL, FALSE, NOW() - INTERVAL '10 days', NOW() - INTERVAL '6 days', NULL),
+  -- User 5: tugas dihapus sendiri
+  (56, 5, 10, 'Menyusun draf email lama', 'Email sudah tidak perlu dikirim.', 'Mudah', CURRENT_DATE + 2, 'Belum', NULL, NULL, FALSE, NOW() - INTERVAL '5 days', NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days'),
+  -- User 5: ikut terhapus karena folder Proyek Kontrak dihapus
+  (57, 5, 22, 'Menyerahkan berkas akhir klien', 'Mengirim seluruh berkas hasil pekerjaan.', 'Sedang', CURRENT_DATE - 6, 'Selesai', NOW() - INTERVAL '7 days', NULL, TRUE, NOW() - INTERVAL '13 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days'),
+  (58, 5, 22, 'Membuat rekap jam kerja', 'Merekap jam kerja selama kontrak.', 'Mudah', CURRENT_DATE + 1, 'Belum', NULL, NULL, TRUE, NOW() - INTERVAL '11 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days');
+
 
 -- ------------------------------------------------------------
--- 4. SARAN
+-- 5. SARAN
 -- Mencakup seluruh jenis, status menarik TRUE/FALSE, beberapa
 -- pengirim, dan satu saran anonim (id_pengguna NULL).
 -- ------------------------------------------------------------
@@ -158,14 +283,18 @@ VALUES
 
 
 -- ------------------------------------------------------------
--- 5. SINKRONISASI SEQUENCE SERIAL
+-- 6. SINKRONISASI SEQUENCE SERIAL
 -- Agar INSERT berikutnya tetap menghasilkan ID setelah ID eksplisit.
 -- ------------------------------------------------------------
 SELECT setval(pg_get_serial_sequence('pengguna', 'id_pengguna'),
               (SELECT MAX(id_pengguna) FROM pengguna), TRUE);
+SELECT setval(pg_get_serial_sequence('folder', 'id_folder'),
+              (SELECT MAX(id_folder) FROM folder), TRUE);
 SELECT setval(pg_get_serial_sequence('kategori', 'id_kategori'),
               (SELECT MAX(id_kategori) FROM kategori), TRUE);
 SELECT setval(pg_get_serial_sequence('tugas', 'id_tugas'),
               (SELECT MAX(id_tugas) FROM tugas), TRUE);
 SELECT setval(pg_get_serial_sequence('saran', 'id_saran'),
               (SELECT MAX(id_saran) FROM saran), TRUE);
+
+COMMIT;

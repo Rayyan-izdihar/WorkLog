@@ -1,32 +1,154 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { FolderPlus, Plus } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Folder, FolderPlus, Inbox, LayoutGrid, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react";
+import ActionMenu from "@/components/ActionMenu";
 import Button from "@/components/Button";
+import Card from "@/components/Card";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
+import MenuUrutkan from "@/components/MenuUrutkan";
 import Modal from "@/components/Modal";
 import { useToast } from "@/components/layout/ToastProvider";
-import KategoriCard from "@/components/kategori/KategoriCard";
+import FormFolder from "@/components/kategori/FormFolder";
 import FormKategori from "@/components/kategori/FormKategori";
+import KategoriCard from "@/components/kategori/KategoriCard";
+import PanelFolder from "@/components/kategori/PanelFolder";
+import useUrutan from "@/hooks/useUrutan";
 import { kirimJson } from "@/lib/kirimJson";
+import { urutkanDaftar } from "@/lib/urutan";
 
-// Mengatur seluruh isi halaman /kategori: daftar kartu, pop-up tambah/edit, dan konfirmasi hapus.
-// Data kategori datang dari halaman (server). Setelah tambah, edit, atau hapus berhasil,
-// router.refresh() mengambil ulang data itu.
-export default function KategoriManager({ daftarKategori }) {
+const PILIHAN_URUTAN = [
+    { kunci: "deadline", label: "Deadline" },
+    { kunci: "nama", label: "Nama" },
+    { kunci: "belum", label: "Belum selesai" },
+    { kunci: "total", label: "Jumlah tugas" },
+];
+
+const BAWAAN_URUTAN = { kunci: "deadline", arah: "asc" };
+const KUNCI_URUTAN = PILIHAN_URUTAN.map((pilihan) => pilihan.kunci);
+
+// Nilai yang dibandingkan untuk tiap pilihan urutan. Kategori tanpa deadline (null) selalu di akhir.
+const AMBIL_NILAI = {
+    deadline: (kategori) => kategori.deadline_terdekat,
+    nama: (kategori) => kategori.nama,
+    belum: (kategori) => kategori.belum_selesai,
+    total: (kategori) => kategori.total,
+};
+
+// Menjumlahkan kategori, tugas, tugas belum selesai, dan tugas terlambat dari sekumpulan kategori.
+function hitungRingkasan(daftarKategori) {
+    return daftarKategori.reduce(
+        (hasil, kategori) => ({
+            jumlahKategori: hasil.jumlahKategori + 1,
+            totalTugas: hasil.totalTugas + kategori.total,
+            belumSelesai: hasil.belumSelesai + kategori.belum_selesai,
+            terlambat: hasil.terlambat + kategori.terlambat,
+        }),
+        { jumlahKategori: 0, totalTugas: 0, belumSelesai: 0, terlambat: 0 }
+    );
+}
+
+// Mengatur seluruh isi halaman /kategori: panel folder di kiri, daftar kartu kategori di kanan,
+// pop-up tambah/edit, dan konfirmasi hapus.
+// Folder yang dipilih disimpan di alamat (?folder=...), supaya tombol kembali dan breadcrumb
+// membawa pengguna ke folder yang sama. Data datang dari halaman (server); setelah ada perubahan
+// yang berhasil, router.refresh() mengambilnya lagi.
+export default function KategoriManager({ daftarKategori, daftarFolder }) {
     const router = useRouter();
+    const parameter = useSearchParams();
     const { showToast } = useToast();
 
-    // null = pop-up tertutup, "new" = tambah kategori, objek kategori = edit kategori
-    const [formTarget, setFormTarget] = useState(null);
+    // null = pop-up tertutup, "new" = tambah, objek = edit
+    const [formKategori, setFormKategori] = useState(null);
+    const [formFolder, setFormFolder] = useState(null);
     const [kategoriDihapus, setKategoriDihapus] = useState(null);
+    const [folderDihapus, setFolderDihapus] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
-    function handleSaved(pesan) {
-        setFormTarget(null);
+    const [urutan, ubahUrutan] = useUrutan("kategori", BAWAAN_URUTAN, KUNCI_URUTAN);
+
+    // Folder yang dipilih: "semua", "tanpa", atau id folder. Alamat yang tidak dikenal dianggap "semua".
+    const pilihanUrl = parameter.get("folder");
+    const idFolderValid = daftarFolder.some((folder) => String(folder.id_folder) === pilihanUrl);
+    const terpilih = pilihanUrl === "tanpa" || idFolderValid ? pilihanUrl : "semua";
+
+    function pilihFolder(nilai) {
+        const alamat = nilai === "semua" ? "/kategori" : `/kategori?folder=${nilai}`;
+
+        window.history.replaceState(null, "", alamat);
+    }
+
+    // Ringkasan tiap folder untuk panel kiri.
+    const folderPanel = daftarFolder.map((folder) => {
+        const ringkasan = hitungRingkasan(daftarKategori.filter((kategori) => kategori.id_folder === folder.id_folder));
+
+        return { ...folder, jumlahKategori: ringkasan.jumlahKategori, terlambat: ringkasan.terlambat };
+    });
+
+    const folderAktif = folderPanel.find((folder) => String(folder.id_folder) === terpilih) ?? null;
+    const namaFolder = new Map(daftarFolder.map((folder) => [folder.id_folder, folder.nama]));
+
+    const kategoriFolder = daftarKategori.filter((kategori) => {
+        if (terpilih === "semua") {
+            return true;
+        }
+
+        return terpilih === "tanpa" ? kategori.id_folder === null : String(kategori.id_folder) === terpilih;
+    });
+
+    const ringkasan = hitungRingkasan(kategoriFolder);
+    const kategoriTampil = urutkanDaftar(
+        kategoriFolder,
+        AMBIL_NILAI[urutan.kunci],
+        urutan.arah,
+        (kategori) => kategori.nama
+    );
+
+    const jumlahTanpaFolder = daftarKategori.filter((kategori) => kategori.id_folder === null).length;
+
+    // Judul dan ikon kepala di sisi kanan
+    let judul = "Semua kategori";
+    let IkonJudul = LayoutGrid;
+
+    if (terpilih === "tanpa") {
+        judul = "Tanpa folder";
+        IkonJudul = Inbox;
+    } else if (folderAktif) {
+        judul = folderAktif.nama;
+        IkonJudul = Folder;
+    }
+
+    function handleKategoriSaved(pesan) {
+        setFormKategori(null);
         showToast(pesan);
+        router.refresh();
+    }
+
+    function handleFolderSaved(pesan, idFolderBaru) {
+        setFormFolder(null);
+        showToast(pesan);
+
+        // Folder yang baru dibuat langsung dibuka.
+        if (idFolderBaru) {
+            pilihFolder(String(idFolderBaru));
+        }
+
+        router.refresh();
+    }
+
+    async function handleSematkan(folder) {
+        const { ok, data } = await kirimJson(`/api/folder/${folder.id_folder}`, "PATCH", {
+            disematkan: !folder.disematkan,
+        });
+
+        if (!ok) {
+            showToast(data.pesan, "error");
+            return;
+        }
+
+        showToast(data.pesan);
         router.refresh();
     }
 
@@ -46,53 +168,159 @@ export default function KategoriManager({ daftarKategori }) {
         router.refresh();
     }
 
-    const isEditing = formTarget !== null && formTarget !== "new";
+    async function handleHapusFolder() {
+        setDeleting(true);
 
-    return (
-        <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <p className="text-ink-soft">
-                    {daftarKategori.length > 0 ? `${daftarKategori.length} kategori aktif` : "Belum ada kategori"}
-                </p>
+        const { ok, data } = await kirimJson(`/api/folder/${folderDihapus.id_folder}`, "DELETE");
+        setDeleting(false);
 
-                <Button icon={Plus} onClick={() => setFormTarget("new")}>
-                    Tambah kategori
-                </Button>
-            </div>
+        if (!ok) {
+            showToast(data.pesan, "error");
+            return;
+        }
 
-            {daftarKategori.length === 0 ? (
-                <EmptyState
-                    icon={FolderPlus}
-                    title="Belum ada kategori"
-                    description="Kategori adalah kelompok untuk tugas-tugasmu, misalnya Tugas Semester 1 atau Task Kantor. Buat yang pertama untuk mulai mencatat."
-                >
-                    <Button icon={Plus} onClick={() => setFormTarget("new")}>
-                        Buat kategori pertama
-                    </Button>
-                </EmptyState>
-            ) : (
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {daftarKategori.map((kategori) => (
+        setFolderDihapus(null);
+        pilihFolder("semua");
+        showToast(data.pesan);
+        router.refresh();
+    }
+
+    const isEditingKategori = formKategori !== null && formKategori !== "new";
+    const isEditingFolder = formFolder !== null && formFolder !== "new";
+
+    // Folder yang sedang dibuka menjadi pilihan awal saat menambah kategori.
+    const idFolderAwal = folderAktif ? String(folderAktif.id_folder) : "";
+
+    function renderIsiKanan() {
+        if (kategoriTampil.length > 0) {
+            return (
+                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                    {kategoriTampil.map((kategori) => (
                         <KategoriCard
                             key={kategori.id_kategori}
                             kategori={kategori}
-                            onEdit={setFormTarget}
+                            letak={terpilih === "semua" ? (namaFolder.get(kategori.id_folder) ?? "Tanpa folder") : null}
+                            onEdit={setFormKategori}
                             onHapus={setKategoriDihapus}
                         />
                     ))}
                 </div>
-            )}
+            );
+        }
+
+        if (terpilih === "semua") {
+            return (
+                <EmptyState
+                    icon={FolderPlus}
+                    title="Belum ada kategori"
+                    description="Kategori adalah kelompok untuk tugas-tugasmu, misalnya Tugas Semester 1 atau Task Kantor. Kamu juga bisa mengelompokkan kategori ke dalam folder. Buat yang pertama untuk mulai mencatat."
+                >
+                    <Button icon={Plus} onClick={() => setFormKategori("new")}>
+                        Buat kategori pertama
+                    </Button>
+                </EmptyState>
+            );
+        }
+
+        return (
+            <EmptyState
+                icon={FolderPlus}
+                title={terpilih === "tanpa" ? "Tidak ada kategori tanpa folder" : "Folder ini masih kosong"}
+                description={
+                    terpilih === "tanpa"
+                        ? "Semua kategorimu sudah berada di dalam folder."
+                        : "Tambahkan kategori ke folder ini, atau pindahkan kategori lain lewat menu Edit pada kartunya."
+                }
+            >
+                <Button icon={Plus} onClick={() => setFormKategori("new")}>
+                    Tambah kategori
+                </Button>
+            </EmptyState>
+        );
+    }
+
+    return (
+        <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
+            <PanelFolder
+                daftarFolder={folderPanel}
+                jumlahSemua={daftarKategori.length}
+                jumlahTanpaFolder={jumlahTanpaFolder}
+                terpilih={terpilih}
+                onPilih={pilihFolder}
+                onFolderBaru={() => setFormFolder("new")}
+            />
+
+            <div className="min-w-0 space-y-5">
+                <Card className="flex flex-wrap items-center gap-4">
+                    <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+                        <IkonJudul className="size-7" />
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                        <h2 className="truncate text-2xl font-semibold" title={judul}>
+                            {judul}
+                        </h2>
+                        <p className="mt-1 text-sm text-ink-soft">
+                            {ringkasan.jumlahKategori} kategori · {ringkasan.totalTugas} tugas · {ringkasan.belumSelesai} belum
+                            selesai
+                        </p>
+                    </div>
+
+                    <Button icon={Plus} onClick={() => setFormKategori("new")}>
+                        Tambah kategori
+                    </Button>
+
+                    {folderAktif && (
+                        <ActionMenu
+                            label={`Menu folder ${folderAktif.nama}`}
+                            items={[
+                                {
+                                    label: folderAktif.disematkan ? "Lepas sematan" : "Sematkan",
+                                    icon: folderAktif.disematkan ? PinOff : Pin,
+                                    onClick: () => handleSematkan(folderAktif),
+                                },
+                                { label: "Ubah nama", icon: Pencil, onClick: () => setFormFolder(folderAktif) },
+                                { label: "Hapus folder", icon: Trash2, onClick: () => setFolderDihapus(folderAktif), danger: true },
+                            ]}
+                        />
+                    )}
+                </Card>
+
+                {kategoriTampil.length > 0 && (
+                    <div className="flex justify-end">
+                        <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
+                    </div>
+                )}
+
+                {renderIsiKanan()}
+            </div>
 
             <Modal
-                open={formTarget !== null}
-                onClose={() => setFormTarget(null)}
-                title={isEditing ? "Edit kategori" : "Tambah kategori"}
+                open={formKategori !== null}
+                onClose={() => setFormKategori(null)}
+                title={isEditingKategori ? "Edit kategori" : "Tambah kategori"}
             >
-                {formTarget !== null && (
+                {formKategori !== null && (
                     <FormKategori
-                        kategori={isEditing ? formTarget : null}
-                        onSaved={handleSaved}
-                        onCancel={() => setFormTarget(null)}
+                        kategori={isEditingKategori ? formKategori : null}
+                        daftarFolder={daftarFolder}
+                        idFolderAwal={idFolderAwal}
+                        onSaved={handleKategoriSaved}
+                        onCancel={() => setFormKategori(null)}
+                    />
+                )}
+            </Modal>
+
+            <Modal
+                open={formFolder !== null}
+                onClose={() => setFormFolder(null)}
+                title={isEditingFolder ? "Ubah nama folder" : "Folder baru"}
+            >
+                {formFolder !== null && (
+                    <FormFolder
+                        folder={isEditingFolder ? formFolder : null}
+                        onSaved={handleFolderSaved}
+                        onCancel={() => setFormFolder(null)}
                     />
                 )}
             </Modal>
@@ -108,6 +336,20 @@ export default function KategoriManager({ daftarKategori }) {
                 loading={deleting}
                 onConfirm={handleHapusKategori}
                 onCancel={() => setKategoriDihapus(null)}
+            />
+
+            <ConfirmDialog
+                open={folderDihapus !== null}
+                title="Hapus folder?"
+                message={
+                    folderDihapus
+                        ? `Folder "${folderDihapus.nama}" akan dihapus. ${folderDihapus.jumlahKategori} kategori di dalamnya beserta semua tugasnya dipindahkan ke sampah. Kategori bisa dipulihkan dari halaman Sampah, dan foldernya dibuat ulang otomatis jika sudah tidak ada.`
+                        : ""
+                }
+                confirmLabel="Hapus folder"
+                loading={deleting}
+                onConfirm={handleHapusFolder}
+                onCancel={() => setFolderDihapus(null)}
             />
         </div>
     );

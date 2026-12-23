@@ -62,6 +62,7 @@ export default function TugasDetail({ tugas, daftarKategori }) {
             <Breadcrumb
                 items={[
                     { label: "Semua kategori", href: "/kategori" },
+                    ...(tugas.id_folder ? [{ label: tugas.nama_folder, href: `/kategori?folder=${tugas.id_folder}` }] : []),
                     { label: tugas.nama_kategori, href: `/kategori/${tugas.id_kategori}` },
                     { label: tugas.judul },
                 ]}
@@ -109,6 +110,18 @@ export default function TugasDetail({ tugas, daftarKategori }) {
                             <LevelBadge level={tugas.level} />
                         </BarisInfo>
 
+                        {tugas.id_folder && (
+                            <BarisInfo label="Folder">
+                                <Link
+                                    href={`/kategori?folder=${tugas.id_folder}`}
+                                    className="block truncate hover:text-brand-600"
+                                    title={tugas.nama_folder}
+                                >
+                                    {tugas.nama_folder}
+                                </Link>
+                            </BarisInfo>
+                        )}
+
                         <BarisInfo label="Kategori">
                             <Link
                                 href={`/kategori/${tugas.id_kategori}`}
@@ -152,4 +165,4 @@ export default function TugasDetail({ tugas, daftarKategori }) {
             />
         </div>
     );
-}
+}

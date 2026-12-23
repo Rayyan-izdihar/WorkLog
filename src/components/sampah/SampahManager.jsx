@@ -7,24 +7,56 @@ import { ChevronRight, Folder, Trash2 } from "lucide-react";
 import Button from "@/components/Button";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
+import MenuUrutkan from "@/components/MenuUrutkan";
 import StatusBadge from "@/components/StatusBadge";
 import TombolPulihkan from "@/components/sampah/TombolPulihkan";
 import { useToast } from "@/components/layout/ToastProvider";
+import useUrutan from "@/hooks/useUrutan";
 import { formatTanggal, formatWaktu } from "@/lib/date";
 import { kirimJson } from "@/lib/kirimJson";
+import { urutkanDaftar } from "@/lib/urutan";
 
-// Kolom tabel di layar lebar. Di layar kecil, tiap baris menjadi blok bertumpuk dengan label.
-const KOLOM_KATEGORI = "md:grid-cols-[minmax(0,1fr)_12rem_10rem_15rem]";
-const KOLOM_TUGAS = "md:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_8rem_7.5rem_10rem_8rem]";
+const PILIHAN_URUTAN = [
+    { kunci: "nama", label: "Nama" },
+    { kunci: "dihapus", label: "Tanggal dihapus" },
+    { kunci: "letak", label: "Letak asal" },
+];
 
-const GAYA_HEADER = "hidden gap-4 border-b border-line px-6 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase md:grid";
+const BAWAAN_URUTAN = { kunci: "nama", arah: "asc" };
+const KUNCI_URUTAN = PILIHAN_URUTAN.map((pilihan) => pilihan.kunci);
+
+// Letak asal ditulis seperti alamat di File Explorer: "Folder / Kategori".
+// Kategori yang tidak berada di folder cukup ditulis namanya.
+function formatLetak(namaFolder, namaKategori) {
+    return namaFolder ? `${namaFolder} / ${namaKategori}` : namaKategori;
+}
+
+// Nilai yang dibandingkan untuk tiap pilihan urutan. Satu pilihan berlaku untuk kedua tabel sekaligus.
+const NILAI_KATEGORI = {
+    nama: (kategori) => kategori.nama,
+    dihapus: (kategori) => kategori.dihapus_pada,
+    letak: (kategori) => kategori.folder_asal,
+};
+
+const NILAI_TUGAS = {
+    nama: (tugas) => tugas.judul,
+    dihapus: (tugas) => tugas.dihapus_pada,
+    letak: (tugas) => formatLetak(tugas.nama_folder, tugas.nama_kategori),
+};
+
+// Kolom tabel di layar lebar (xl ke atas). Di layar lebih kecil, tiap baris menjadi blok bertumpuk dengan label.
+const KOLOM_KATEGORI = "xl:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_11rem_10rem_15rem]";
+const KOLOM_TUGAS = "xl:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_7rem_7rem_9rem_7.5rem]";
+
+const GAYA_HEADER =
+    "hidden items-center gap-4 border-b border-line px-6 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-ink-soft uppercase xl:grid";
 const GAYA_BARIS = "grid grid-cols-2 items-center gap-x-4 gap-y-3 border-b border-line px-6 py-4 last:border-b-0";
 
 // Satu sel tabel. Labelnya hanya tampil di layar kecil (di layar lebar sudah ada header tabel).
 function Sel({ label, className = "", children }) {
     return (
         <div className={`min-w-0 ${className}`}>
-            <span className="mb-1 block text-xs text-ink-soft md:hidden">{label}</span>
+            <span className="mb-1 block text-xs text-ink-soft xl:hidden">{label}</span>
             {children}
         </div>
     );
@@ -45,7 +77,7 @@ function BagianSampah({ judul, jumlah, pesanKosong, children }) {
     );
 }
 
-// Isi halaman /sampah: tabel kategori terhapus, tabel tugas terhapus, dan tombol kosongkan sampah.
+// Isi halaman /sampah: tabel kategori terhapus, tabel tugas terhapus, pengurutan, dan tombol kosongkan sampah.
 // Data datang dari halaman (server). Setelah aksi berhasil, router.refresh() mengambil ulang data itu.
 export default function SampahManager({ daftarKategori, daftarTugas }) {
     const router = useRouter();
@@ -53,6 +85,12 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
 
     const [konfirmasiKosong, setKonfirmasiKosong] = useState(false);
     const [emptying, setEmptying] = useState(false);
+
+    // Pilihan urutan diingat di browser, jadi tidak kembali ke bawaan saat pindah halaman.
+    const [urutan, ubahUrutan] = useUrutan("sampah", BAWAAN_URUTAN, KUNCI_URUTAN);
+
+    const kategoriTampil = urutkanDaftar(daftarKategori, NILAI_KATEGORI[urutan.kunci], urutan.arah, (kategori) => kategori.nama);
+    const tugasTampil = urutkanDaftar(daftarTugas, NILAI_TUGAS[urutan.kunci], urutan.arah, (tugas) => tugas.judul);
 
     // Tugas yang ikut terhapus bersama kategori tidak ada di daftarTugas, tapi tetap ikut dihitung.
     const jumlahTugasIkut = daftarKategori.reduce((total, kategori) => total + kategori.jumlah_tugas, 0);
@@ -91,22 +129,27 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                     {daftarKategori.length} kategori dan {jumlahTugasTotal} tugas di sampah
                 </p>
 
-                <Button variant="danger" icon={Trash2} onClick={() => setKonfirmasiKosong(true)}>
-                    Kosongkan sampah
-                </Button>
+                <div className="flex flex-wrap items-center gap-3">
+                    <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
+
+                    <Button variant="danger" icon={Trash2} onClick={() => setKonfirmasiKosong(true)}>
+                        Kosongkan sampah
+                    </Button>
+                </div>
             </div>
 
-            <BagianSampah judul="Kategori terhapus" jumlah={daftarKategori.length} pesanKosong="Tidak ada kategori di sampah.">
+            <BagianSampah judul="Kategori terhapus" jumlah={kategoriTampil.length} pesanKosong="Tidak ada kategori di sampah.">
                 <div className={`${GAYA_HEADER} ${KOLOM_KATEGORI}`}>
                     <span>Kategori</span>
-                    <span className="whitespace-nowrap">Tugas ikut terhapus</span>
+                    <span>Folder asal</span>
+                    <span>Tugas ikut terhapus</span>
                     <span>Dihapus</span>
                     <span />
                 </div>
 
-                {daftarKategori.map((kategori) => (
+                {kategoriTampil.map((kategori) => (
                     <div key={kategori.id_kategori} className={`${GAYA_BARIS} ${KOLOM_KATEGORI}`}>
-                        <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
+                        <div className="col-span-2 flex min-w-0 items-center gap-3 xl:col-span-1">
                             <span
                                 className="grid size-10 shrink-0 place-items-center rounded-xl text-white"
                                 style={{ backgroundColor: kategori.warna }}
@@ -123,6 +166,16 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                             </Link>
                         </div>
 
+                        <Sel label="Folder asal">
+                            {kategori.folder_asal ? (
+                                <span className="block truncate text-sm" title={kategori.folder_asal}>
+                                    {kategori.folder_asal}
+                                </span>
+                            ) : (
+                                <span className="text-sm text-ink-soft">Tanpa folder</span>
+                            )}
+                        </Sel>
+
                         <Sel label="Tugas ikut terhapus">
                             <span className="text-sm">{kategori.jumlah_tugas} tugas</span>
                         </Sel>
@@ -131,7 +184,7 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                             <span className="text-sm">{formatWaktu(kategori.dihapus_pada)}</span>
                         </Sel>
 
-                        <div className="col-span-2 flex items-center gap-2 md:col-span-1 md:justify-end">
+                        <div className="col-span-2 flex items-center gap-2 xl:col-span-1 xl:justify-end">
                             <Link
                                 href={`/sampah/kategori/${kategori.id_kategori}`}
                                 className="inline-flex items-center gap-1 rounded-control px-3.5 py-2 text-sm font-semibold text-ink-soft transition-colors hover:bg-mint hover:text-brand-600"
@@ -146,50 +199,56 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                 ))}
             </BagianSampah>
 
-            <BagianSampah judul="Tugas terhapus" jumlah={daftarTugas.length} pesanKosong="Tidak ada tugas yang dihapus sendiri.">
+            <BagianSampah judul="Tugas terhapus" jumlah={tugasTampil.length} pesanKosong="Tidak ada tugas yang dihapus sendiri.">
                 <div className={`${GAYA_HEADER} ${KOLOM_TUGAS}`}>
                     <span>Tugas</span>
-                    <span>Kategori asal</span>
+                    <span>Letak asal</span>
                     <span>Deadline</span>
-                    <span className="text-center">Status</span>
+                    <span>Status</span>
                     <span>Dihapus</span>
                     <span />
                 </div>
 
-                {daftarTugas.map((tugas) => (
-                    <div key={tugas.id_tugas} className={`${GAYA_BARIS} ${KOLOM_TUGAS}`}>
-                        <p className="col-span-2 truncate font-semibold md:col-span-1" title={tugas.judul}>
-                            {tugas.judul}
-                        </p>
+                {tugasTampil.map((tugas) => {
+                    const letak = formatLetak(tugas.nama_folder, tugas.nama_kategori);
 
-                        <Sel label="Kategori asal">
-                            <div className="flex items-center gap-2">
-                                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tugas.warna }} />
-                                <span className="truncate text-sm" title={tugas.nama_kategori}>
-                                    {tugas.nama_kategori}
-                                </span>
+                    return (
+                        <div key={tugas.id_tugas} className={`${GAYA_BARIS} ${KOLOM_TUGAS}`}>
+                            <p className="col-span-2 truncate font-semibold xl:col-span-1" title={tugas.judul}>
+                                {tugas.judul}
+                            </p>
+
+                            <Sel label="Letak asal">
+                                <div className="flex items-center gap-2">
+                                    <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tugas.warna }} />
+                                    <span className="truncate text-sm" title={letak}>
+                                        {letak}
+                                    </span>
+                                </div>
+
+                                {tugas.kategori_terhapus && (
+                                    <span className="mt-0.5 block pl-4.5 text-xs text-status-terlambat">Kategori di sampah</span>
+                                )}
+                            </Sel>
+
+                            <Sel label="Deadline">
+                                <span className="text-sm">{formatTanggal(tugas.deadline)}</span>
+                            </Sel>
+
+                            <Sel label="Status">
+                                <StatusBadge status={tugas.status} />
+                            </Sel>
+
+                            <Sel label="Dihapus">
+                                <span className="text-sm">{formatWaktu(tugas.dihapus_pada)}</span>
+                            </Sel>
+
+                            <div className="col-span-2 xl:col-span-1 xl:justify-self-end">
+                                <TombolPulihkan jenis="tugas" id={tugas.id_tugas} />
                             </div>
-
-                            {tugas.kategori_terhapus && <span className="mt-0.5 block pl-4.5 text-xs text-status-terlambat">Kategori di sampah</span>}
-                        </Sel>
-
-                        <Sel label="Deadline">
-                            <span className="text-sm">{formatTanggal(tugas.deadline)}</span>
-                        </Sel>
-
-                        <Sel label="Status" className="md:flex md:justify-center">
-                            <StatusBadge status={tugas.status} />
-                        </Sel>
-
-                        <Sel label="Dihapus">
-                            <span className="text-sm">{formatWaktu(tugas.dihapus_pada)}</span>
-                        </Sel>
-
-                        <div className="col-span-2 md:col-span-1 md:justify-self-end">
-                            <TombolPulihkan jenis="tugas" id={tugas.id_tugas} />
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </BagianSampah>
 
             <ConfirmDialog

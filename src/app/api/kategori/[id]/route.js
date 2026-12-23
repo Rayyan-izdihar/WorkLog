@@ -1,9 +1,10 @@
 import { query, jalankanTransaksi } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
 import { skemaKategori, isNamaKategoriDipakai, isKategoriMilik } from "@/lib/kategori";
+import { isFolderMilik } from "@/lib/folder";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
-// PATCH /api/kategori/[id]: ubah nama, deskripsi, dan warna kategori.
+// PATCH /api/kategori/[id]: ubah nama, deskripsi, warna, dan folder kategori.
 export async function PATCH(request, { params }) {
     const pengguna = await ambilPenggunaAktif();
 
@@ -23,13 +24,14 @@ export async function PATCH(request, { params }) {
         nama: String(body.nama ?? ""),
         deskripsi: String(body.deskripsi ?? ""),
         warna: String(body.warna ?? ""),
+        id_folder: String(body.id_folder ?? ""),
     });
 
     if (!hasil.success) {
         return galat(hasil.error.issues[0].message, 400);
     }
 
-    const { nama, deskripsi, warna } = hasil.data;
+    const { nama, deskripsi, warna, id_folder } = hasil.data;
 
     try {
         // Kategori milik pengguna lain (atau yang sudah di sampah) dijawab "tidak ditemukan",
@@ -42,11 +44,15 @@ export async function PATCH(request, { params }) {
             return galat("Nama kategori sudah dipakai", 409);
         }
 
+        if (id_folder && !(await isFolderMilik(pengguna.id_pengguna, id_folder))) {
+            return galat("Folder tidak ditemukan", 404);
+        }
+
         await query(
             `UPDATE kategori
-             SET nama = $1, deskripsi = $2, warna = $3, diubah_pada = NOW()
-             WHERE id_kategori = $4 AND id_pengguna = $5`,
-            [nama, deskripsi || null, warna, id, pengguna.id_pengguna]
+             SET nama = $1, deskripsi = $2, warna = $3, id_folder = $4, diubah_pada = NOW()
+             WHERE id_kategori = $5 AND id_pengguna = $6`,
+            [nama, deskripsi || null, warna, id_folder, id, pengguna.id_pengguna]
         );
 
         return Response.json({ pesan: "Kategori berhasil diperbarui" });
@@ -58,6 +64,7 @@ export async function PATCH(request, { params }) {
 
 // DELETE /api/kategori/[id]: pindahkan kategori ke sampah (soft delete).
 // Semua tugas aktif di dalamnya ikut masuk sampah dan ditandai dihapus_bersama_kategori.
+// Nama foldernya dicatat (nama_folder_asal) supaya letak asalnya tetap diketahui walau folder dihapus kemudian.
 export async function DELETE(request, { params }) {
     const pengguna = await ambilPenggunaAktif();
 
@@ -75,7 +82,9 @@ export async function DELETE(request, { params }) {
         // Dua perubahan ini harus berhasil bersamaan, jadi dibungkus transaksi.
         const hasil = await jalankanTransaksi(async (client) => {
             const hasilKategori = await client.query(
-                `UPDATE kategori SET dihapus_pada = NOW()
+                `UPDATE kategori
+                 SET dihapus_pada = NOW(),
+                     nama_folder_asal = (SELECT f.nama FROM folder f WHERE f.id_folder = kategori.id_folder)
                  WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NULL`,
                 [id, pengguna.id_pengguna]
             );
@@ -107,4 +116,4 @@ export async function DELETE(request, { params }) {
         console.error("Gagal menghapus kategori:", error);
         return galat("Terjadi kesalahan pada server", 500);
     }
-}
+}

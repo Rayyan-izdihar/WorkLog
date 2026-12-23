@@ -6,6 +6,10 @@ export const skemaKategori = z.object({
     nama: z.string().trim().min(1, "Nama kategori wajib diisi").max(100, "Nama kategori maksimal 100 karakter"),
     deskripsi: z.string().trim().max(255, "Deskripsi maksimal 255 karakter"),
     warna: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Warna tidak valid"),
+    id_folder: z
+        .string()
+        .regex(/^([1-9]\d*)?$/, "Folder tidak valid")
+        .transform((nilai) => (nilai === "" ? null : Number(nilai))),
 });
 
 // Mencari kategori AKTIF milik pengguna dengan nama yang sama (huruf besar/kecil dianggap sama).
@@ -38,4 +42,4 @@ export async function isKategoriMilik(idPengguna, idKategori) {
     );
 
     return hasil.rowCount > 0;
-}
+}

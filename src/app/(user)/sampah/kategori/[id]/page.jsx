@@ -24,9 +24,12 @@ export default async function DetailKategoriSampahPage({ params }) {
 
     // Hanya kategori milik pengguna yang memang ada di sampah.
     const hasilKategori = await query(
-        `SELECT nama, deskripsi, warna, TO_CHAR(dihapus_pada, 'YYYY-MM-DD HH24:MI') AS dihapus_pada
-         FROM kategori
-         WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NOT NULL`,
+        `SELECT k.nama, k.deskripsi, k.warna,
+                COALESCE(f.nama, k.nama_folder_asal) AS folder_asal,
+                TO_CHAR(k.dihapus_pada, 'YYYY-MM-DD HH24:MI') AS dihapus_pada
+         FROM kategori k
+         LEFT JOIN folder f ON f.id_folder = k.id_folder
+         WHERE k.id_kategori = $1 AND k.id_pengguna = $2 AND k.dihapus_pada IS NOT NULL`,
         [id, pengguna.id_pengguna]
     );
 
@@ -74,7 +77,8 @@ export default async function DetailKategoriSampahPage({ params }) {
                     {kategori.deskripsi && <p className="mt-1 text-ink-soft">{kategori.deskripsi}</p>}
 
                     <p className="mt-1 text-sm text-ink-soft">
-                        Dihapus {formatWaktu(kategori.dihapus_pada)} · {daftarTugas.length} tugas ikut terhapus
+                        Folder asal: {kategori.folder_asal ?? "Tanpa folder"} · Dihapus {formatWaktu(kategori.dihapus_pada)} ·{" "}
+                        {daftarTugas.length} tugas ikut terhapus
                     </p>
                 </div>
 

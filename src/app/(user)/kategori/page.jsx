@@ -7,8 +7,9 @@ export default async function KategoriPage() {
 
     // Satu query untuk semua kartu: jumlah tugas, jumlah yang belum selesai,
     // dan deadline terdekat dari tugas yang belum selesai.
-    const hasil = await query(
-        `SELECT k.id_kategori, k.nama, k.deskripsi, k.warna,
+    // id_folder dipakai halaman untuk mengelompokkan kartu per folder (NULL = tanpa folder).
+    const hasilKategori = await query(
+        `SELECT k.id_kategori, k.id_folder, k.nama, k.deskripsi, k.warna,
                 COUNT(t.id_tugas)::int AS total,
                 COUNT(t.id_tugas) FILTER (WHERE t.status <> 'Selesai')::int AS belum_selesai,
                 COUNT(t.id_tugas) FILTER (WHERE t.status <> 'Selesai' AND t.deadline < CURRENT_DATE)::int AS terlambat,
@@ -22,5 +23,10 @@ export default async function KategoriPage() {
         [pengguna.id_pengguna]
     );
 
-    return <KategoriManager daftarKategori={hasil.rows} />;
+    const hasilFolder = await query(
+        "SELECT id_folder, nama, disematkan FROM folder WHERE id_pengguna = $1 ORDER BY nama",
+        [pengguna.id_pengguna]
+    );
+
+    return <KategoriManager daftarKategori={hasilKategori.rows} daftarFolder={hasilFolder.rows} />;
 }

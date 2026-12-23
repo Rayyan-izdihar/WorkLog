@@ -10,19 +10,26 @@ const DAFTAR_WARNA = ["#006766", "#4F46E5", "#0D9488", "#F59E0B", "#EC4899", "#8
 
 // Formulir tambah dan edit kategori.
 // kategori: data kategori saat edit, atau null saat tambah.
+// daftarFolder: semua folder milik pengguna. idFolderAwal: folder yang terpilih saat tambah kategori ("" = tanpa folder).
 // onSaved(pesan): dipanggil setelah berhasil disimpan.
-export default function FormKategori({ kategori, onSaved, onCancel }) {
+export default function FormKategori({ kategori, daftarFolder = [], idFolderAwal = "", onSaved, onCancel }) {
     const isEdit = Boolean(kategori);
     const warnaAwal = kategori?.warna ?? DAFTAR_WARNA[0];
 
     const [nama, setNama] = useState(kategori?.nama ?? "");
     const [deskripsi, setDeskripsi] = useState(kategori?.deskripsi ?? "");
     const [warna, setWarna] = useState(warnaAwal);
+    const [idFolder, setIdFolder] = useState(String(kategori ? (kategori.id_folder ?? "") : idFolderAwal));
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
     // Jika warna awal kategori tidak ada di daftar, tetap ditampilkan agar tidak hilang.
     const pilihanWarna = DAFTAR_WARNA.includes(warnaAwal.toUpperCase()) ? DAFTAR_WARNA : [warnaAwal, ...DAFTAR_WARNA];
+
+    const pilihanFolder = [
+        { nilai: "", label: "Tanpa folder" },
+        ...daftarFolder.map((folder) => ({ nilai: String(folder.id_folder), label: folder.nama })),
+    ];
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -35,7 +42,7 @@ export default function FormKategori({ kategori, onSaved, onCancel }) {
             const response = await fetch(url, {
                 method: isEdit ? "PATCH" : "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nama, deskripsi, warna }),
+                body: JSON.stringify({ nama, deskripsi, warna, id_folder: idFolder }),
             });
             const data = await response.json();
 
@@ -77,6 +84,15 @@ export default function FormKategori({ kategori, onSaved, onCancel }) {
                 multiline
             />
 
+            <KolomIsian
+                label="Folder"
+                nama="id_folder"
+                nilai={idFolder}
+                saatBerubah={setIdFolder}
+                pilihan={pilihanFolder}
+                required={false}
+            />
+
             <div>
                 <p className="mb-2 text-sm font-medium">Warna</p>
 
@@ -109,4 +125,4 @@ export default function FormKategori({ kategori, onSaved, onCancel }) {
             </div>
         </form>
     );
-}
+}
