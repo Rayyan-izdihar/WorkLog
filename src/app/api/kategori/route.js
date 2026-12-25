@@ -1,6 +1,6 @@
 import { query } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
-import { skemaKategori, isNamaKategoriDipakai } from "@/lib/kategori";
+import { skemaKategori, isKategoriKembar } from "@/lib/kategori";
 import { isFolderMilik } from "@/lib/folder";
 import { bacaBodyJson, galat } from "@/lib/respons";
 
@@ -28,8 +28,8 @@ export async function POST(request) {
     const { nama, deskripsi, warna, id_folder } = hasil.data;
 
     try {
-        if (await isNamaKategoriDipakai(pengguna.id_pengguna, nama)) {
-            return galat("Nama kategori sudah dipakai", 409);
+        if (await isKategoriKembar(pengguna.id_pengguna, nama, warna)) {
+            return galat("Kategori dengan nama dan warna yang sama sudah ada", 409);
         }
 
         // Folder tujuan (jika dipilih) harus milik pengguna sendiri.

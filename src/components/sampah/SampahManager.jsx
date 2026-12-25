@@ -45,7 +45,7 @@ const NILAI_TUGAS = {
 };
 
 // Kolom tabel di layar lebar (xl ke atas). Di layar lebih kecil, tiap baris menjadi blok bertumpuk dengan label.
-const KOLOM_KATEGORI = "xl:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_11rem_10rem_15rem]";
+const KOLOM_KATEGORI = "xl:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_11rem_10rem_17rem]";
 const KOLOM_TUGAS = "xl:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_7rem_7rem_9rem_7.5rem]";
 
 const GAYA_HEADER =
@@ -184,7 +184,7 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                             <span className="text-sm">{formatWaktu(kategori.dihapus_pada)}</span>
                         </Sel>
 
-                        <div className="col-span-2 flex items-center gap-2 xl:col-span-1 xl:justify-end">
+                        <div className="col-span-2 flex items-center gap-2 xl:col-span-1 xl:justify-between">
                             <Link
                                 href={`/sampah/kategori/${kategori.id_kategori}`}
                                 className="inline-flex items-center gap-1 rounded-control px-3.5 py-2 text-sm font-semibold text-ink-soft transition-colors hover:bg-mint hover:text-brand-600"
@@ -193,7 +193,7 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                                 <ChevronRight className="size-4" />
                             </Link>
 
-                            <TombolPulihkan jenis="kategori" id={kategori.id_kategori} />
+                            <TombolPulihkan jenis="kategori" id={kategori.id_kategori} gabung={kategori.bisa_digabung} />
                         </div>
                     </div>
                 ))}

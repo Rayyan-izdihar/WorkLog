@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, LogOut } from "lucide-react";
 import useClickOutside from "@/hooks/useClickOutside";
+import { hapusHalamanTerakhir } from "@/hooks/useHalamanTerakhir";
 
 export default function UserMenu({ name, email }) {
     const [open, setOpen] = useState(false);
@@ -17,6 +18,7 @@ export default function UserMenu({ name, email }) {
 
     async function handleLogout() {
         await fetch("/api/auth/logout", { method: "POST" });
+        hapusHalamanTerakhir();
         router.push("/login");
         router.refresh();
     }

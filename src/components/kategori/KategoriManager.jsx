@@ -240,7 +240,7 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
     }
 
     return (
-        <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
             <PanelFolder
                 daftarFolder={folderPanel}
                 jumlahSemua={daftarKategori.length}

@@ -1,6 +1,6 @@
 import { query, jalankanTransaksi } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
-import { skemaKategori, isNamaKategoriDipakai, isKategoriMilik } from "@/lib/kategori";
+import { skemaKategori, isKategoriKembar, isKategoriMilik } from "@/lib/kategori";
 import { isFolderMilik } from "@/lib/folder";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
@@ -40,8 +40,8 @@ export async function PATCH(request, { params }) {
             return galat("Kategori tidak ditemukan", 404);
         }
 
-        if (await isNamaKategoriDipakai(pengguna.id_pengguna, nama, id)) {
-            return galat("Nama kategori sudah dipakai", 409);
+        if (await isKategoriKembar(pengguna.id_pengguna, nama, warna, id)) {
+            return galat("Kategori dengan nama dan warna yang sama sudah ada", 409);
         }
 
         if (id_folder && !(await isFolderMilik(pengguna.id_pengguna, id_folder))) {

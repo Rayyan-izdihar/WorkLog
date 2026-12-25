@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { Folder } from "lucide-react";
 import { query } from "@/lib/db";
 import { wajibLogin } from "@/lib/auth";
@@ -19,13 +19,16 @@ export default async function DetailKategoriSampahPage({ params }) {
     const id = parseId((await params).id);
 
     if (!id) {
-        notFound();
+        redirect("/sampah");
     }
 
     // Hanya kategori milik pengguna yang memang ada di sampah.
     const hasilKategori = await query(
         `SELECT k.nama, k.deskripsi, k.warna,
                 COALESCE(f.nama, k.nama_folder_asal) AS folder_asal,
+                EXISTS (SELECT 1 FROM kategori a
+                        WHERE a.id_pengguna = k.id_pengguna AND a.dihapus_pada IS NULL
+                          AND LOWER(a.nama) = LOWER(k.nama) AND UPPER(a.warna) = UPPER(k.warna)) AS bisa_digabung,
                 TO_CHAR(k.dihapus_pada, 'YYYY-MM-DD HH24:MI') AS dihapus_pada
          FROM kategori k
          LEFT JOIN folder f ON f.id_folder = k.id_folder
@@ -36,7 +39,7 @@ export default async function DetailKategoriSampahPage({ params }) {
     const kategori = hasilKategori.rows[0];
 
     if (!kategori) {
-        notFound();
+        redirect("/sampah");
     }
 
     const hasilTugas = await query(
@@ -82,7 +85,14 @@ export default async function DetailKategoriSampahPage({ params }) {
                     </p>
                 </div>
 
-                <TombolPulihkan jenis="kategori" id={id} tujuan={`/kategori/${id}`} label="Pulihkan kategori" size="md" />
+                <TombolPulihkan
+                    jenis="kategori"
+                    id={id}
+                    gabung={kategori.bisa_digabung}
+                    bukaKategori
+                    label={kategori.bisa_digabung ? "Gabungkan kategori" : "Pulihkan kategori"}
+                    size="md"
+                />
             </div>
 
             <section className="space-y-3">
@@ -91,7 +101,7 @@ export default async function DetailKategoriSampahPage({ params }) {
                         Tugas yang ikut terhapus <span className="text-ink-soft">({daftarTugas.length})</span>
                     </h2>
                     <p className="text-sm text-ink-soft">
-                        Tugas ini kembali bersamaan saat kategorinya dipulihkan, dan tidak bisa dipulihkan satu per satu.
+                        Tugas ini kembali bersamaan saat kategorinya dipulihkan atau digabungkan, dan tidak bisa dipulihkan satu per satu.
                     </p>
                 </div>
 

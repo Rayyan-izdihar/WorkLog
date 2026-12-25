@@ -1,20 +1,22 @@
 import { query, jalankanTransaksi } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
-import { cariKategoriAktifBernama } from "@/lib/kategori";
+import { cariKategoriAktifSama } from "@/lib/kategori";
 import { siapkanFolderPemulihan } from "@/lib/folder";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
-// Menambahkan keterangan "folder dibuat ulang" ke pesan, jika memang ada folder yang dibuat ulang.
+// Menambahkan keterangan "folder dibuat ulang" ke pesan, jika memang ada.
 function tambahKeteranganFolder(pesan, namaFolderBaru) {
     return namaFolderBaru ? `${pesan}. Folder "${namaFolderBaru}" dibuat ulang` : pesan;
 }
 
-// Memulihkan kategori dari sampah, beserta tugas yang ikut terhapus bersamanya.
-// Kategori kembali ke foldernya; jika foldernya sudah dihapus, folder dibuat ulang (lihat siapkanFolderPemulihan).
-// Ditolak jika sudah ada kategori aktif dengan nama yang sama.
+// Memulihkan kategori dari sampah.
+// - Ada kategori aktif dengan nama dan warna yang sama: digabung ke kategori itu.
+// - Tidak ada: kategori kembali ke foldernya (folder dibuat ulang jika sudah tidak ada).
+// Tugas yang ikut terhapus bersama kategori ini ikut kembali.
 async function pulihkanKategori(idPengguna, id) {
     const hasilKategori = await query(
-        "SELECT nama, id_folder, nama_folder_asal FROM kategori WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NOT NULL",
+        `SELECT nama, warna, id_folder, nama_folder_asal FROM kategori
+         WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NOT NULL`,
         [id, idPengguna]
     );
 
@@ -24,50 +26,63 @@ async function pulihkanKategori(idPengguna, id) {
         return galat("Kategori tidak ditemukan di sampah", 404);
     }
 
-    if ((await cariKategoriAktifBernama(idPengguna, kategori.nama)) !== null) {
-        return galat("Sudah ada kategori aktif dengan nama yang sama. Ubah nama atau hapus kategori aktif itu dulu", 409);
-    }
+    const idSama = await cariKategoriAktifSama(idPengguna, kategori.nama, kategori.warna);
 
-    const { jumlahTugas, namaFolderBaru } = await jalankanTransaksi(async (client) => {
-        const folder = await siapkanFolderPemulihan(client, idPengguna, kategori);
+    const hasil = await jalankanTransaksi(async (client) => {
+        let idTujuan = idSama;
+        let namaFolderBaru = null;
 
-        await client.query(
-            `UPDATE kategori
-             SET dihapus_pada = NULL, id_folder = $2, nama_folder_asal = NULL, diubah_pada = NOW()
-             WHERE id_kategori = $1`,
-            [id, folder.idFolder]
-        );
+        if (!idSama) {
+            const folder = await siapkanFolderPemulihan(client, idPengguna, kategori);
+            idTujuan = id;
+            namaFolderBaru = folder.namaFolderBaru;
 
-        // Hanya tugas yang ikut terhapus karena kategori ini yang kembali.
-        // Tugas yang dulu dihapus sendiri tetap di sampah.
+            await client.query(
+                `UPDATE kategori
+                 SET dihapus_pada = NULL, id_folder = $2, nama_folder_asal = NULL, diubah_pada = NOW()
+                 WHERE id_kategori = $1`,
+                [id, folder.idFolder]
+            );
+        }
+
         const hasilTugas = await client.query(
             `UPDATE tugas
-             SET dihapus_pada = NULL, dihapus_bersama_kategori = FALSE, notifikasi_dibaca_tahap = NULL, diubah_pada = NOW()
-             WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NOT NULL AND dihapus_bersama_kategori = TRUE`,
-            [id, idPengguna]
+             SET id_kategori = $1, dihapus_pada = NULL, dihapus_bersama_kategori = FALSE,
+                 notifikasi_dibaca_tahap = NULL, diubah_pada = NOW()
+             WHERE id_kategori = $2 AND id_pengguna = $3 AND dihapus_pada IS NOT NULL AND dihapus_bersama_kategori = TRUE`,
+            [idTujuan, id, idPengguna]
         );
 
-        return { jumlahTugas: hasilTugas.rowCount, namaFolderBaru: folder.namaFolderBaru };
+        if (idSama) {
+            // Tugas yang dulu dihapus sendiri tetap di sampah, hanya kategorinya berpindah.
+            // Ini harus lebih dulu, supaya tidak ikut terhapus bersama kategori lama.
+            await client.query("UPDATE tugas SET id_kategori = $1 WHERE id_kategori = $2", [idSama, id]);
+            await client.query("DELETE FROM kategori WHERE id_kategori = $1", [id]);
+        }
+
+        return { jumlahTugas: hasilTugas.rowCount, namaFolderBaru, idTujuan };
     });
 
-    const pesan =
-        jumlahTugas > 0
-            ? `Kategori dipulihkan bersama ${jumlahTugas} tugas`
-            : "Kategori berhasil dipulihkan";
+    const keteranganTugas = hasil.jumlahTugas > 0 ? ` (${hasil.jumlahTugas} tugas dipulihkan)` : "";
+    const pesan = idSama
+        ? `Digabungkan ke kategori "${kategori.nama}"${keteranganTugas}`
+        : tambahKeteranganFolder(
+              hasil.jumlahTugas > 0
+                  ? `Kategori dipulihkan bersama ${hasil.jumlahTugas} tugas`
+                  : "Kategori berhasil dipulihkan",
+              hasil.namaFolderBaru
+          );
 
-    return Response.json({ pesan: tambahKeteranganFolder(pesan, namaFolderBaru) });
+    return Response.json({ pesan, id_kategori: hasil.idTujuan });
 }
 
-// Memulihkan satu tugas yang dihapus sendiri. Tugas yang ikut terhapus bersama kategorinya
-// tidak bisa dipulihkan sendiri, hanya bersama kategorinya (lihat pulihkanKategori).
-// Ada tiga kemungkinan:
-// 1. Kategorinya masih aktif: tugas kembali ke sana.
-// 2. Kategorinya di sampah, tapi sudah ada kategori aktif bernama sama: tugas masuk ke kategori aktif itu.
-// 3. Kategorinya di sampah dan tidak ada yang sama: kategori ikut dipulihkan (kosong, ke foldernya),
-//    lalu tugas dimasukkan.
+// Memulihkan satu tugas yang dihapus sendiri. Tugas lain yang ikut terhapus bersama kategorinya tidak ikut.
+// - Kategorinya masih aktif: tugas kembali ke sana.
+// - Kategorinya di sampah dan ada kategori aktif dengan nama dan warna sama: tugas masuk ke kategori itu.
+// - Kategorinya di sampah dan tidak ada yang sama: dibuat salinan aktif kategori itu (kategori aslinya tetap di sampah).
 async function pulihkanTugas(idPengguna, id) {
     const hasilTugas = await query(
-        `SELECT t.id_kategori, k.nama AS nama_kategori, k.id_folder, k.nama_folder_asal,
+        `SELECT t.id_kategori, k.nama AS nama_kategori, k.warna, k.deskripsi, k.id_folder, k.nama_folder_asal,
                 (k.dihapus_pada IS NOT NULL) AS kategori_terhapus
          FROM tugas t
          JOIN kategori k ON k.id_kategori = t.id_kategori
@@ -82,47 +97,49 @@ async function pulihkanTugas(idPengguna, id) {
         return galat("Tugas tidak ditemukan di sampah", 404);
     }
 
-    const idKategoriSama = tugas.kategori_terhapus
-        ? await cariKategoriAktifBernama(idPengguna, tugas.nama_kategori)
+    const idSama = tugas.kategori_terhapus
+        ? await cariKategoriAktifSama(idPengguna, tugas.nama_kategori, tugas.warna)
         : null;
 
-    let idKategoriTujuan = tugas.id_kategori;
     let pesan = "Tugas berhasil dipulihkan";
     let namaFolderBaru = null;
 
     await jalankanTransaksi(async (client) => {
-        if (idKategoriSama) {
-            idKategoriTujuan = idKategoriSama;
+        let idTujuan = tugas.id_kategori;
+
+        if (idSama) {
+            idTujuan = idSama;
             pesan = `Tugas dipulihkan ke kategori "${tugas.nama_kategori}"`;
         } else if (tugas.kategori_terhapus) {
             const folder = await siapkanFolderPemulihan(client, idPengguna, tugas);
             namaFolderBaru = folder.namaFolderBaru;
 
-            await client.query(
-                `UPDATE kategori
-                 SET dihapus_pada = NULL, id_folder = $2, nama_folder_asal = NULL, diubah_pada = NOW()
-                 WHERE id_kategori = $1`,
-                [tugas.id_kategori, folder.idFolder]
+            const hasilBaru = await client.query(
+                `INSERT INTO kategori (id_pengguna, id_folder, nama, deskripsi, warna)
+                 VALUES ($1, $2, $3, $4, $5) RETURNING id_kategori`,
+                [idPengguna, folder.idFolder, tugas.nama_kategori, tugas.deskripsi, tugas.warna]
             );
 
-            // Tugas lain di kategori ini tetap di sampah. Penandanya dilepas supaya mereka
-            // tidak ikut kembali sendiri jika kategori ini suatu saat dihapus lalu dipulihkan lagi.
-            await client.query(
-                "UPDATE tugas SET dihapus_bersama_kategori = FALSE WHERE id_kategori = $1 AND dihapus_pada IS NOT NULL",
-                [tugas.id_kategori]
-            );
-
-            pesan = `Tugas dipulihkan, kategori "${tugas.nama_kategori}" ikut dipulihkan`;
+            idTujuan = hasilBaru.rows[0].id_kategori;
+            pesan = `Tugas dipulihkan, kategori "${tugas.nama_kategori}" dibuat ulang`;
         }
 
-        // Penanda notifikasi dibaca ikut direset.
         await client.query(
             `UPDATE tugas
              SET id_kategori = $1, dihapus_pada = NULL, dihapus_bersama_kategori = FALSE,
                  notifikasi_dibaca_tahap = NULL, diubah_pada = NOW()
              WHERE id_tugas = $2 AND id_pengguna = $3`,
-            [idKategoriTujuan, id, idPengguna]
+            [idTujuan, id, idPengguna]
         );
+
+        // Kategori asal di sampah yang sudah tidak punya tugas lagi ikut dibersihkan.
+        if (tugas.kategori_terhapus) {
+            await client.query(
+                `DELETE FROM kategori k
+                 WHERE k.id_kategori = $1 AND NOT EXISTS (SELECT 1 FROM tugas t WHERE t.id_kategori = k.id_kategori)`,
+                [tugas.id_kategori]
+            );
+        }
     });
 
     return Response.json({ pesan: tambahKeteranganFolder(pesan, namaFolderBaru) });

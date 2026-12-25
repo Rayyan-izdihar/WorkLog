@@ -6,13 +6,17 @@ export default async function SampahPage() {
     const pengguna = await wajibLogin("user");
 
     // Kategori di sampah, beserta jumlah tugas yang ikut terhapus bersamanya.
+    // bisa_digabung: ada kategori aktif dengan nama dan warna yang sama, jadi tombolnya "Gabungkan".
     // folder_asal: nama folder saat ini jika foldernya masih ada, jika tidak nama folder yang tercatat saat dihapus.
     // Waktu dikirim sebagai teks (sudah dalam WITA), tanggal tidak bergeser di browser.
     const hasilKategori = await query(
         `SELECT k.id_kategori, k.nama, k.warna,
                 COALESCE(f.nama, k.nama_folder_asal) AS folder_asal,
                 TO_CHAR(k.dihapus_pada, 'YYYY-MM-DD HH24:MI') AS dihapus_pada,
-                COUNT(t.id_tugas)::int AS jumlah_tugas
+                COUNT(t.id_tugas)::int AS jumlah_tugas,
+                EXISTS (SELECT 1 FROM kategori a
+                        WHERE a.id_pengguna = k.id_pengguna AND a.dihapus_pada IS NULL
+                          AND LOWER(a.nama) = LOWER(k.nama) AND UPPER(a.warna) = UPPER(k.warna)) AS bisa_digabung
          FROM kategori k
          LEFT JOIN folder f ON f.id_folder = k.id_folder
          LEFT JOIN tugas t ON t.id_kategori = k.id_kategori

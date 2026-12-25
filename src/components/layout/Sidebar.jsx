@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import useHalamanTerakhir from "@/hooks/useHalamanTerakhir";
 import { FolderKanban, LayoutDashboard, MessageSquareText, Trash2 } from "lucide-react";
 
 // Menu sidebar untuk area user.
@@ -23,6 +24,11 @@ function isActivePath(pathname, paths) {
 
 export default function Sidebar() {
     const pathname = usePathname();
+    const menuAktif = USER_NAV.find((item) => isActivePath(pathname, item.match));
+    const halamanTerakhir = useHalamanTerakhir(menuAktif?.href);
+
+    // Menu aktif ke halaman utamanya, menu lain ke halaman terakhir yang dibuka di menu itu.
+    const tujuan = (item, active) => (active ? item.href : (halamanTerakhir[item.href] ?? item.href));
 
     return (
         <>
@@ -38,7 +44,7 @@ export default function Sidebar() {
                         return (
                             <Link
                                 key={item.href}
-                                href={item.href}
+                                href={tujuan(item, active)}
                                 aria-label={item.label}
                                 aria-current={active ? "page" : undefined}
                                 className={`group relative grid size-12 place-items-center rounded-2xl transition-colors ${
@@ -65,7 +71,7 @@ export default function Sidebar() {
                     return (
                         <Link
                             key={item.href}
-                            href={item.href}
+                            href={tujuan(item, active)}
                             aria-current={active ? "page" : undefined}
                             className={`flex min-w-16 flex-col items-center gap-0.5 rounded-full px-3 py-2 text-xs font-medium ${
                                 active ? "bg-brand-600 text-white" : "text-ink-soft"
