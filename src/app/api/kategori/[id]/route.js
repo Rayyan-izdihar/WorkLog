@@ -1,6 +1,6 @@
-import { query, jalankanTransaksi } from "@/lib/db";
+import { query } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
-import { skemaKategori, isKategoriKembar, isKategoriMilik } from "@/lib/kategori";
+import { skemaKategori, isKategoriKembar, isKategoriMilik, hapusKategoriKeSampah } from "@/lib/kategori";
 import { isFolderMilik } from "@/lib/folder";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
@@ -79,30 +79,9 @@ export async function DELETE(request, { params }) {
     }
 
     try {
-        // Dua perubahan ini harus berhasil bersamaan, jadi dibungkus transaksi.
-        const hasil = await jalankanTransaksi(async (client) => {
-            const hasilKategori = await client.query(
-                `UPDATE kategori
-                 SET dihapus_pada = NOW(),
-                     nama_folder_asal = (SELECT f.nama FROM folder f WHERE f.id_folder = kategori.id_folder)
-                 WHERE id_kategori = $1 AND id_pengguna = $2 AND dihapus_pada IS NULL`,
-                [id, pengguna.id_pengguna]
-            );
+        const hasil = await hapusKategoriKeSampah(pengguna.id_pengguna, [id]);
 
-            if (hasilKategori.rowCount === 0) {
-                return null;
-            }
-
-            const hasilTugas = await client.query(
-                `UPDATE tugas SET dihapus_pada = NOW(), dihapus_bersama_kategori = TRUE
-                 WHERE id_kategori = $1 AND dihapus_pada IS NULL`,
-                [id]
-            );
-
-            return { jumlahTugas: hasilTugas.rowCount };
-        });
-
-        if (!hasil) {
+        if (hasil.jumlahKategori === 0) {
             return galat("Kategori tidak ditemukan", 404);
         }
 

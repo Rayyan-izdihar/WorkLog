@@ -1,7 +1,7 @@
 import { query } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
 import { isKategoriMilik } from "@/lib/kategori";
-import { skemaTugas, isTugasMilik } from "@/lib/tugas";
+import { skemaTugas, isTugasMilik, hapusTugasKeSampah } from "@/lib/tugas";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // PATCH /api/tugas/[id]: ubah judul, deskripsi, kategori, level, dan deadline.
@@ -76,13 +76,9 @@ export async function DELETE(request, { params }) {
     }
 
     try {
-        const hasil = await query(
-            `UPDATE tugas SET dihapus_pada = NOW(), dihapus_bersama_kategori = FALSE
-             WHERE id_tugas = $1 AND id_pengguna = $2 AND dihapus_pada IS NULL`,
-            [id, pengguna.id_pengguna]
-        );
+        const jumlah = await hapusTugasKeSampah(pengguna.id_pengguna, [id]);
 
-        if (hasil.rowCount === 0) {
+        if (jumlah === 0) {
             return galat("Tugas tidak ditemukan", 404);
         }
 
@@ -91,4 +87,4 @@ export async function DELETE(request, { params }) {
         console.error("Gagal menghapus tugas:", error);
         return galat("Terjadi kesalahan pada server", 500);
     }
-}
+}

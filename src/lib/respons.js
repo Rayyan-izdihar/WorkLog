@@ -20,3 +20,13 @@ export function parseId(value) {
 
     return Number.isInteger(id) && id > 0 ? id : null;
 }
+
+// Mengubah isi body menjadi daftar id yang sah (angka bulat positif, tanpa duplikat, maksimal 500).
+// Jika bukan larik, hasilnya daftar kosong.
+export function parseDaftarId(value) {
+    if (!Array.isArray(value)) {
+        return [];
+    }
+
+    return [...new Set(value.map(parseId).filter(Boolean))].slice(0, 500);
+}

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import UserMenu from "@/components/layout/UserMenu";
+import SearchBox from "@/components/layout/SearchBox";
 
 // Judul yang tampil di header untuk tiap bagian halaman.
 const PAGE_TITLES = [
@@ -30,7 +31,8 @@ export default function Header({ name, email }) {
 
             <h1 className="font-heading text-xl font-semibold md:text-2xl">{getPageTitle(pathname)}</h1>
 
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-2 md:gap-4">
+                <SearchBox />
                 <UserMenu name={name} email={email} />
             </div>
         </header>

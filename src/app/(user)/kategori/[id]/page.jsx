@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
 import { wajibLogin } from "@/lib/auth";
 import { parseId } from "@/lib/respons";
@@ -11,7 +11,7 @@ export default async function DaftarTugasPage({ params }) {
     const id = parseId((await params).id);
 
     if (!id) {
-        notFound();
+        redirect("/kategori");
     }
 
     // Kategori milik pengguna lain, atau yang sudah di sampah, dianggap tidak ada.
@@ -26,7 +26,7 @@ export default async function DaftarTugasPage({ params }) {
     const kategori = hasilKategori.rows[0];
 
     if (!kategori) {
-        notFound();
+        redirect("/kategori");
     }
 
     // Tugas aktif di kategori ini. Tanggal dikirim sebagai teks, sisa hari dihitung di database.
@@ -44,7 +44,8 @@ export default async function DaftarTugasPage({ params }) {
     // Kategori dalam folder ditulis "Folder / Kategori" supaya mudah dibedakan.
     const hasilDaftarKategori = await query(
         `SELECT k.id_kategori,
-                CASE WHEN f.nama IS NULL THEN k.nama ELSE f.nama || ' / ' || k.nama END AS nama
+                CASE WHEN f.nama IS NULL THEN k.nama ELSE f.nama || ' / ' || k.nama END AS nama,
+                k.id_folder, k.nama AS nama_polos
          FROM kategori k
          LEFT JOIN folder f ON f.id_folder = k.id_folder
          WHERE k.id_pengguna = $1 AND k.dihapus_pada IS NULL
@@ -52,11 +53,16 @@ export default async function DaftarTugasPage({ params }) {
         [pengguna.id_pengguna]
     );
 
+    const hasilFolder = await query("SELECT id_folder, nama FROM folder WHERE id_pengguna = $1 ORDER BY nama", [
+        pengguna.id_pengguna,
+    ]);
+
     return (
         <TugasManager
             kategori={kategori}
             daftarTugas={hasilTugas.rows}
             daftarKategori={hasilDaftarKategori.rows}
+            daftarFolder={hasilFolder.rows}
         />
     );
 }

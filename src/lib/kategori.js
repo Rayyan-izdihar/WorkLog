@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { query } from "@/lib/db";
+import { query, jalankanTransaksi } from "@/lib/db";
 
 // Aturan isian kategori. Dipakai oleh API tambah dan edit.
 export const skemaKategori = z.object({
@@ -44,4 +44,30 @@ export async function isKategoriMilik(idPengguna, idKategori) {
     );
 
     return hasil.rowCount > 0;
-}
+}
+
+// Memindahkan kategori aktif ke sampah, beserta semua tugas aktif di dalamnya.
+// Nama folder dicatat (nama_folder_asal) supaya letak asalnya tetap diketahui.
+// Id yang bukan milik pengguna atau sudah di sampah dilewati. Hasil: { jumlahKategori, jumlahTugas }.
+export async function hapusKategoriKeSampah(idPengguna, daftarId) {
+    return jalankanTransaksi(async (client) => {
+        const hasilKategori = await client.query(
+            `UPDATE kategori
+             SET dihapus_pada = NOW(),
+                 nama_folder_asal = (SELECT f.nama FROM folder f WHERE f.id_folder = kategori.id_folder)
+             WHERE id_kategori = ANY($1::int[]) AND id_pengguna = $2 AND dihapus_pada IS NULL
+             RETURNING id_kategori`,
+            [daftarId, idPengguna]
+        );
+
+        const idDihapus = hasilKategori.rows.map((baris) => baris.id_kategori);
+
+        const hasilTugas = await client.query(
+            `UPDATE tugas SET dihapus_pada = NOW(), dihapus_bersama_kategori = TRUE
+             WHERE id_kategori = ANY($1::int[]) AND dihapus_pada IS NULL`,
+            [idDihapus]
+        );
+
+        return { jumlahKategori: idDihapus.length, jumlahTugas: hasilTugas.rowCount };
+    });
+}

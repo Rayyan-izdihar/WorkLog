@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarClock, CircleCheck, Folder, Pencil, Trash2 } from "lucide-react";
 import Card from "@/components/Card";
 import ActionMenu from "@/components/ActionMenu";
+import Checkbox from "@/components/Checkbox";
 import { formatTanggal } from "@/lib/date";
 
 // Menentukan teks, tanggal, warna, dan ikon keterangan deadline.
@@ -46,7 +47,8 @@ function getInfoDeadline(kategori) {
 // Statistik dan info deadline di bawah garis bukan bagian dari tautan.
 // Menu titik tiga diberi relative z-10 agar tetap bisa diklik di atas tautan.
 // letak (opsional): nama folder, ditampilkan kecil di bawah nama. Dipakai saat melihat "Semua kategori".
-export default function KategoriCard({ kategori, letak = null, onEdit, onHapus }) {
+// dipilih dan onPilih: kotak centang untuk pemilihan massal.
+export default function KategoriCard({ kategori, letak = null, dipilih = false, onPilih, onEdit, onHapus }) {
     const infoDeadline = getInfoDeadline(kategori);
     const IkonDeadline = infoDeadline.ikon;
 
@@ -54,7 +56,7 @@ export default function KategoriCard({ kategori, letak = null, onEdit, onHapus }
     const persen = kategori.total > 0 ? Math.round((selesai / kategori.total) * 100) : 0;
 
     return (
-        <Card className="flex h-full flex-col gap-4">
+        <Card className={`flex h-full flex-col gap-4 ${dipilih ? "ring-2 ring-brand-500" : ""}`}>
             {/* Area tautan: header + deskripsi. Negatif margin + padding dipakai agar efek hover punya ruang napas. */}
             <div className="relative -m-3 flex flex-col gap-4 rounded-2xl p-3">
                 <Link
@@ -84,6 +86,13 @@ export default function KategoriCard({ kategori, letak = null, onEdit, onHapus }
                             </p>
                         )}
                     </div>
+
+                    <Checkbox
+                        checked={dipilih}
+                        onChange={onPilih}
+                        label={`Pilih kategori ${kategori.nama}`}
+                        className="relative z-10"
+                    />
 
                     <ActionMenu
                         label={`Menu kategori ${kategori.nama}`}

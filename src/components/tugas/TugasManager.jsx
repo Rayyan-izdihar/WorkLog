@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardList, Folder, Plus } from "lucide-react";
+import { ClipboardList, Folder, FolderInput, Plus, Trash2 } from "lucide-react";
+import BarAksiMassal from "@/components/BarAksiMassal";
 import Breadcrumb from "@/components/Breadcrumb";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
@@ -11,6 +12,7 @@ import EmptyState from "@/components/EmptyState";
 import MenuUrutkan from "@/components/MenuUrutkan";
 import Modal from "@/components/Modal";
 import { useToast } from "@/components/layout/ToastProvider";
+import FormPindahTugas from "@/components/tugas/FormPindahTugas";
 import FormTugas from "@/components/tugas/FormTugas";
 import TugasTabel from "@/components/tugas/TugasTabel";
 import useUrutan from "@/hooks/useUrutan";
@@ -41,7 +43,7 @@ const AMBIL_NILAI = {
 // Mengatur seluruh isi halaman /kategori/[id]: info kategori, filter dan urutan,
 // tabel tugas, pop-up tambah/edit, dan konfirmasi hapus.
 // Filter dan urutan dikerjakan di sini (di browser), karena jumlah tugas per kategori kecil.
-export default function TugasManager({ kategori, daftarTugas, daftarKategori }) {
+export default function TugasManager({ kategori, daftarTugas, daftarKategori, daftarFolder }) {
     const router = useRouter();
     const { showToast } = useToast();
 
@@ -50,6 +52,12 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
     const [tugasDihapus, setTugasDihapus] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [filterStatus, setFilterStatus] = useState("Semua");
+
+    // Pilihan massal: daftar id tugas. Hilang sendiri saat pindah halaman.
+    const [idTerpilih, setIdTerpilih] = useState([]);
+    const [pindahTerbuka, setPindahTerbuka] = useState(false);
+    const [hapusMassalTerbuka, setHapusMassalTerbuka] = useState(false);
+    const [memproses, setMemproses] = useState(false);
     // Pilihan urutan diingat di browser, jadi tidak kembali ke bawaan saat pindah halaman.
     const [urutan, ubahUrutan] = useUrutan("tugas", BAWAAN_URUTAN, KUNCI_URUTAN);
 
@@ -85,6 +93,35 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
         urutan.arah,
         (tugas) => tugas.judul
     );
+
+    // Hanya tugas yang sedang tampil (sesuai filter) yang dianggap terpilih.
+    const idDipilih = idTerpilih.filter((id) => tugasTampil.some((tugas) => tugas.id_tugas === id));
+
+    function handlePilih(id, nilai) {
+        setIdTerpilih(nilai ? [...idDipilih, id] : idDipilih.filter((item) => item !== id));
+    }
+
+    function handlePilihSemua(nilai) {
+        setIdTerpilih(nilai ? tugasTampil.map((tugas) => tugas.id_tugas) : []);
+    }
+
+    // Memanggil API massal. Jika berhasil, pilihan dikosongkan dan halaman dimuat ulang.
+    async function jalankanAksiMassal(method, body, tutupDialog) {
+        setMemproses(true);
+
+        const { ok, data } = await kirimJson("/api/tugas/massal", method, body);
+        setMemproses(false);
+
+        if (!ok) {
+            showToast(data.pesan, "error");
+            return;
+        }
+
+        tutupDialog();
+        setIdTerpilih([]);
+        showToast(data.pesan);
+        router.refresh();
+    }
 
     const isEditing = formTarget !== null && formTarget !== "new";
 
@@ -159,9 +196,27 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
                             description="Ubah filter di atas untuk melihat tugas lainnya."
                         />
                     ) : (
-                        <TugasTabel daftarTugas={tugasTampil} onEdit={setFormTarget} onHapus={setTugasDihapus} />
+                        <TugasTabel
+                            daftarTugas={tugasTampil}
+                            dipilih={idDipilih}
+                            onPilih={handlePilih}
+                            onPilihSemua={handlePilihSemua}
+                            onEdit={setFormTarget}
+                            onHapus={setTugasDihapus}
+                        />
                     )}
                 </>
+            )}
+
+            {idDipilih.length > 0 && (
+                <BarAksiMassal teks={`${idDipilih.length} tugas dipilih`} onBatal={() => setIdTerpilih([])}>
+                    <Button variant="secondary" size="sm" icon={FolderInput} onClick={() => setPindahTerbuka(true)}>
+                        Pindahkan
+                    </Button>
+                    <Button variant="danger" size="sm" icon={Trash2} onClick={() => setHapusMassalTerbuka(true)}>
+                        Hapus
+                    </Button>
+                </BarAksiMassal>
             )}
 
             <Modal
@@ -179,6 +234,34 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori }) 
                     />
                 )}
             </Modal>
+
+            <Modal open={pindahTerbuka} onClose={() => setPindahTerbuka(false)} title="Pindahkan tugas">
+                {pindahTerbuka && (
+                    <FormPindahTugas
+                        jumlah={idDipilih.length}
+                        idKategoriAsal={kategori.id_kategori}
+                        idFolderAsal={kategori.id_folder}
+                        daftarFolder={daftarFolder}
+                        daftarKategori={daftarKategori}
+                        memproses={memproses}
+                        onPindah={(idKategori) =>
+                            jalankanAksiMassal("PATCH", { ids: idDipilih, id_kategori: idKategori }, () =>
+                                setPindahTerbuka(false)
+                            )
+                        }
+                        onCancel={() => setPindahTerbuka(false)}
+                    />
+                )}
+            </Modal>
+
+            <ConfirmDialog
+                open={hapusMassalTerbuka}
+                title="Hapus tugas terpilih?"
+                message={`${idDipilih.length} tugas akan dipindahkan ke sampah. Kamu masih bisa memulihkannya dari halaman Sampah.`}
+                loading={memproses}
+                onConfirm={() => jalankanAksiMassal("DELETE", { ids: idDipilih }, () => setHapusMassalTerbuka(false))}
+                onCancel={() => setHapusMassalTerbuka(false)}
+            />
 
             <ConfirmDialog
                 open={tugasDihapus !== null}

@@ -31,7 +31,7 @@ export default async function SampahPage() {
     // Tugas yang dihapus sendiri. Tugas yang ikut terhapus bersama kategori tidak ditampilkan di sini,
     // melainkan di halaman detail kategorinya. nama_folder + nama_kategori membentuk letak asal tugas.
     const hasilTugas = await query(
-        `SELECT t.id_tugas, t.judul, t.status,
+        `SELECT t.id_tugas, t.id_kategori, t.judul, t.status,
                 TO_CHAR(t.deadline, 'YYYY-MM-DD') AS deadline,
                 TO_CHAR(t.dihapus_pada, 'YYYY-MM-DD HH24:MI') AS dihapus_pada,
                 k.nama AS nama_kategori, k.warna,

@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Folder, FolderPlus, Inbox, LayoutGrid, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react";
+import { Folder, FolderInput, FolderPlus, Inbox, LayoutGrid, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react";
 import ActionMenu from "@/components/ActionMenu";
+import BarAksiMassal from "@/components/BarAksiMassal";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
+import Checkbox from "@/components/Checkbox";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import MenuUrutkan from "@/components/MenuUrutkan";
@@ -13,6 +15,7 @@ import Modal from "@/components/Modal";
 import { useToast } from "@/components/layout/ToastProvider";
 import FormFolder from "@/components/kategori/FormFolder";
 import FormKategori from "@/components/kategori/FormKategori";
+import FormPindahKategori from "@/components/kategori/FormPindahKategori";
 import KategoriCard from "@/components/kategori/KategoriCard";
 import PanelFolder from "@/components/kategori/PanelFolder";
 import useUrutan from "@/hooks/useUrutan";
@@ -67,6 +70,12 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
     const [folderDihapus, setFolderDihapus] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
+    // Pilihan massal berlaku untuk satu tampilan (konteks). Pindah folder otomatis mengosongkannya.
+    const [pilihan, setPilihan] = useState({ konteks: null, ids: [] });
+    const [pindahTerbuka, setPindahTerbuka] = useState(false);
+    const [hapusMassalTerbuka, setHapusMassalTerbuka] = useState(false);
+    const [memproses, setMemproses] = useState(false);
+
     const [urutan, ubahUrutan] = useUrutan("kategori", BAWAAN_URUTAN, KUNCI_URUTAN);
 
     // Folder yang dipilih: "semua", "tanpa", atau id folder. Alamat yang tidak dikenal dianggap "semua".
@@ -105,6 +114,22 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
         urutan.arah,
         (kategori) => kategori.nama
     );
+
+    // Hanya kategori yang sedang tampil yang dianggap terpilih.
+    const kategoriDipilih = pilihan.konteks === terpilih
+        ? kategoriTampil.filter((kategori) => pilihan.ids.includes(kategori.id_kategori))
+        : [];
+    const idDipilih = kategoriDipilih.map((kategori) => kategori.id_kategori);
+
+    function handlePilih(id, nilai) {
+        const baru = nilai ? [...idDipilih, id] : idDipilih.filter((item) => item !== id);
+
+        setPilihan({ konteks: terpilih, ids: baru });
+    }
+
+    function handlePilihSemua(nilai) {
+        setPilihan({ konteks: terpilih, ids: nilai ? kategoriTampil.map((kategori) => kategori.id_kategori) : [] });
+    }
 
     const jumlahTanpaFolder = daftarKategori.filter((kategori) => kategori.id_folder === null).length;
 
@@ -185,6 +210,24 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
         router.refresh();
     }
 
+    // Memanggil API massal. Jika berhasil, pilihan dikosongkan dan halaman dimuat ulang.
+    async function jalankanAksiMassal(method, body, tutupDialog) {
+        setMemproses(true);
+
+        const { ok, data } = await kirimJson("/api/kategori/massal", method, body);
+        setMemproses(false);
+
+        if (!ok) {
+            showToast(data.pesan, "error");
+            return;
+        }
+
+        tutupDialog();
+        setPilihan({ konteks: null, ids: [] });
+        showToast(data.pesan);
+        router.refresh();
+    }
+
     const isEditingKategori = formKategori !== null && formKategori !== "new";
     const isEditingFolder = formFolder !== null && formFolder !== "new";
 
@@ -200,6 +243,8 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
                             key={kategori.id_kategori}
                             kategori={kategori}
                             letak={terpilih === "semua" ? (namaFolder.get(kategori.id_folder) ?? "Tanpa folder") : null}
+                            dipilih={idDipilih.includes(kategori.id_kategori)}
+                            onPilih={(nilai) => handlePilih(kategori.id_kategori, nilai)}
                             onEdit={setFormKategori}
                             onHapus={setKategoriDihapus}
                         />
@@ -287,12 +332,36 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
                 </Card>
 
                 {kategoriTampil.length > 0 && (
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-between gap-3">
+                        <label className="flex cursor-pointer items-center gap-3 text-sm text-ink-soft">
+                            <Checkbox
+                                checked={idDipilih.length === kategoriTampil.length}
+                                indeterminate={idDipilih.length > 0 && idDipilih.length < kategoriTampil.length}
+                                onChange={handlePilihSemua}
+                                label="Pilih semua kategori"
+                            />
+                            Pilih semua
+                        </label>
+
                         <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
                     </div>
                 )}
 
                 {renderIsiKanan()}
+
+                {idDipilih.length > 0 && (
+                    <BarAksiMassal
+                        teks={`${idDipilih.length} kategori dipilih`}
+                        onBatal={() => setPilihan({ konteks: null, ids: [] })}
+                    >
+                        <Button variant="secondary" size="sm" icon={FolderInput} onClick={() => setPindahTerbuka(true)}>
+                            Pindahkan
+                        </Button>
+                        <Button variant="danger" size="sm" icon={Trash2} onClick={() => setHapusMassalTerbuka(true)}>
+                            Hapus
+                        </Button>
+                    </BarAksiMassal>
+                )}
             </div>
 
             <Modal
@@ -324,6 +393,29 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
                     />
                 )}
             </Modal>
+
+            <Modal open={pindahTerbuka} onClose={() => setPindahTerbuka(false)} title="Pindahkan kategori">
+                {pindahTerbuka && (
+                    <FormPindahKategori
+                        jumlah={idDipilih.length}
+                        daftarFolder={daftarFolder}
+                        memproses={memproses}
+                        onPindah={(idFolder) =>
+                            jalankanAksiMassal("PATCH", { ids: idDipilih, id_folder: idFolder }, () => setPindahTerbuka(false))
+                        }
+                        onCancel={() => setPindahTerbuka(false)}
+                    />
+                )}
+            </Modal>
+
+            <ConfirmDialog
+                open={hapusMassalTerbuka}
+                title="Hapus kategori terpilih?"
+                message={`${kategoriDipilih.length} kategori beserta ${kategoriDipilih.reduce((total, kategori) => total + kategori.total, 0)} tugas di dalamnya akan dipindahkan ke sampah. Kamu masih bisa memulihkannya dari halaman Sampah.`}
+                loading={memproses}
+                onConfirm={() => jalankanAksiMassal("DELETE", { ids: idDipilih }, () => setHapusMassalTerbuka(false))}
+                onCancel={() => setHapusMassalTerbuka(false)}
+            />
 
             <ConfirmDialog
                 open={kategoriDihapus !== null}

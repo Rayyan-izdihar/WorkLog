@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Folder, Inbox, LayoutGrid, Pin, Plus, Search } from "lucide-react";
 import { bandingkanTeks } from "@/lib/urutan";
 
@@ -51,21 +51,6 @@ function JudulBagian({ ikon: Ikon, children }) {
 // terpilih: "semua", "tanpa", atau id folder (teks).
 export default function PanelFolder({ daftarFolder, jumlahSemua, jumlahTanpaFolder, terpilih, onPilih, onFolderBaru }) {
     const [cari, setCari] = useState("");
-    const inputRef = useRef(null);
-
-    // Ctrl+K (atau Cmd+K di Mac) memindahkan kursor ke kolom cari folder.
-    useEffect(() => {
-        function handleKeyDown(e) {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-                e.preventDefault();
-                inputRef.current?.focus();
-            }
-        }
-
-        document.addEventListener("keydown", handleKeyDown);
-
-        return () => document.removeEventListener("keydown", handleKeyDown);
-    }, []);
 
     // Pencarian hanya menyaring daftar folder. "Semua kategori" dan "Tanpa folder" tetap tampil.
     const kataKunci = cari.trim().toLowerCase();
@@ -93,22 +78,17 @@ export default function PanelFolder({ daftarFolder, jumlahSemua, jumlahTanpaFold
 
     return (
         <aside className="flex flex-col rounded-card bg-paper p-4 shadow-card lg:sticky lg:top-[6.5rem] lg:max-h-[calc(100vh-7.5rem)] lg:self-start">
-            <div className="relative">
+            <div className="relative shrink-0">
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" />
 
                 <input
-                    ref={inputRef}
                     type="text"
                     value={cari}
                     onChange={(e) => setCari(e.target.value)}
                     placeholder="Cari folder..."
                     aria-label="Cari folder"
-                    className="w-full rounded-control bg-mist py-2.5 pr-16 pl-10 text-sm placeholder:text-ink-soft/70 focus:bg-paper focus:ring-2 focus:ring-brand-500/30 focus:outline-none"
+                    className="w-full rounded-control bg-mist py-2.5 pr-4 pl-10 text-sm placeholder:text-ink-soft/70 focus:bg-paper focus:ring-2 focus:ring-brand-500/30 focus:outline-none"
                 />
-
-                <kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-line bg-paper px-1.5 py-0.5 text-[0.65rem] font-medium text-ink-soft">
-                    Ctrl K
-                </kbd>
             </div>
 
             <div className="mt-3 max-h-[26rem] min-h-0 overflow-y-auto lg:max-h-none lg:flex-1">
@@ -139,7 +119,7 @@ export default function PanelFolder({ daftarFolder, jumlahSemua, jumlahTanpaFold
                 )}
             </div>
 
-            <div className="mt-3 space-y-1 border-t border-line pt-3">
+            <div className="mt-3 shrink-0 space-y-1 border-t border-line pt-3">
                 <BarisFolder
                     ikon={Inbox}
                     label="Tanpa folder"
