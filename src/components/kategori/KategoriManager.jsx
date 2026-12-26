@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Folder, FolderInput, FolderPlus, Inbox, LayoutGrid, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react";
+import { FileDown, Folder, FolderInput, FolderPlus, Inbox, LayoutGrid, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react";
 import ActionMenu from "@/components/ActionMenu";
 import BarAksiMassal from "@/components/BarAksiMassal";
 import Button from "@/components/Button";
@@ -75,6 +75,7 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
     const [pindahTerbuka, setPindahTerbuka] = useState(false);
     const [hapusMassalTerbuka, setHapusMassalTerbuka] = useState(false);
     const [memproses, setMemproses] = useState(false);
+    const [mengunduh, setMengunduh] = useState(false);
 
     const [urutan, ubahUrutan] = useUrutan("kategori", BAWAAN_URUTAN, KUNCI_URUTAN);
 
@@ -228,6 +229,32 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
         router.refresh();
     }
 
+    // Data PDF diambil dari server, lalu PDF dibuat di browser.
+    async function handleUnduhPdf() {
+        setMengunduh(true);
+
+        const { ok, data } = await kirimJson("/api/kategori/pdf", "POST", { ids: idDipilih });
+
+        if (!ok) {
+            setMengunduh(false);
+            showToast(data.pesan, "error");
+            return;
+        }
+
+        try {
+            // Pembuat PDF baru dimuat saat dibutuhkan.
+            const { buatPdfTugas } = await import("@/lib/pdf");
+
+            buatPdfTugas(data);
+            showToast("PDF berhasil dibuat");
+        } catch (error) {
+            console.error("Gagal membuat PDF:", error);
+            showToast("PDF gagal dibuat", "error");
+        }
+
+        setMengunduh(false);
+    }
+
     const isEditingKategori = formKategori !== null && formKategori !== "new";
     const isEditingFolder = formFolder !== null && formFolder !== "new";
 
@@ -285,7 +312,7 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
     }
 
     return (
-        <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
             <PanelFolder
                 daftarFolder={folderPanel}
                 jumlahSemua={daftarKategori.length}
@@ -354,6 +381,9 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
                         teks={`${idDipilih.length} kategori dipilih`}
                         onBatal={() => setPilihan({ konteks: null, ids: [] })}
                     >
+                        <Button variant="secondary" size="sm" icon={FileDown} loading={mengunduh} onClick={handleUnduhPdf}>
+                            Unduh PDF
+                        </Button>
                         <Button variant="secondary" size="sm" icon={FolderInput} onClick={() => setPindahTerbuka(true)}>
                             Pindahkan
                         </Button>

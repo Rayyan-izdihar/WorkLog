@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Folder, Inbox, LayoutGrid, Pin, Plus, Search } from "lucide-react";
+import { Folder, Inbox, LayoutGrid, Pin, Plus } from "lucide-react";
 import { bandingkanTeks } from "@/lib/urutan";
 
 // Satu baris di panel: ikon, nama, lencana merah (jumlah tugas terlambat), dan jumlah kategori.
@@ -50,17 +49,11 @@ function JudulBagian({ ikon: Ikon, children }) {
 // daftarFolder: [{ id_folder, nama, disematkan, jumlahKategori, terlambat }].
 // terpilih: "semua", "tanpa", atau id folder (teks).
 export default function PanelFolder({ daftarFolder, jumlahSemua, jumlahTanpaFolder, terpilih, onPilih, onFolderBaru }) {
-    const [cari, setCari] = useState("");
-
-    // Pencarian hanya menyaring daftar folder. "Semua kategori" dan "Tanpa folder" tetap tampil.
-    const kataKunci = cari.trim().toLowerCase();
-    const folderCocok = daftarFolder
-        .filter((folder) => folder.nama.toLowerCase().includes(kataKunci))
-        .sort((a, b) => bandingkanTeks(a.nama, b.nama));
+    const folderUrut = [...daftarFolder].sort((a, b) => bandingkanTeks(a.nama, b.nama));
 
     // Folder yang disematkan hanya tampil di bagian DISEMATKAN, tidak lagi di SEMUA FOLDER.
-    const folderSemat = folderCocok.filter((folder) => folder.disematkan);
-    const folderBiasa = folderCocok.filter((folder) => !folder.disematkan);
+    const folderSemat = folderUrut.filter((folder) => folder.disematkan);
+    const folderBiasa = folderUrut.filter((folder) => !folder.disematkan);
 
     function renderFolder(folder) {
         return (
@@ -78,20 +71,7 @@ export default function PanelFolder({ daftarFolder, jumlahSemua, jumlahTanpaFold
 
     return (
         <aside className="flex flex-col rounded-card bg-paper p-4 shadow-card lg:sticky lg:top-[6.5rem] lg:max-h-[calc(100vh-7.5rem)] lg:self-start">
-            <div className="relative shrink-0">
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" />
-
-                <input
-                    type="text"
-                    value={cari}
-                    onChange={(e) => setCari(e.target.value)}
-                    placeholder="Cari folder..."
-                    aria-label="Cari folder"
-                    className="w-full rounded-control bg-mist py-2.5 pr-4 pl-10 text-sm placeholder:text-ink-soft/70 focus:bg-paper focus:ring-2 focus:ring-brand-500/30 focus:outline-none"
-                />
-            </div>
-
-            <div className="mt-3 max-h-[26rem] min-h-0 overflow-y-auto lg:max-h-none lg:flex-1">
+            <div className="max-h-[26rem] min-h-0 overflow-y-auto lg:max-h-none lg:flex-1">
                 <BarisFolder
                     ikon={LayoutGrid}
                     label="Semua kategori"
@@ -112,10 +92,6 @@ export default function PanelFolder({ daftarFolder, jumlahSemua, jumlahTanpaFold
                         <JudulBagian>Semua folder · {folderBiasa.length}</JudulBagian>
                         {folderBiasa.map(renderFolder)}
                     </>
-                )}
-
-                {kataKunci && folderCocok.length === 0 && (
-                    <p className="px-3 py-4 text-center text-sm text-ink-soft">Folder tidak ditemukan</p>
                 )}
             </div>
 
