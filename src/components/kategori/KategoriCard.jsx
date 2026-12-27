@@ -63,6 +63,7 @@ export default function KategoriCard({ kategori, letak = null, dipilih = false, 
                     href={`/kategori/${kategori.id_kategori}`}
                     aria-label={`Buka kategori ${kategori.nama}`}
                     className="absolute inset-0 rounded-2xl"
+                    title={kategori.nama}
                 />
 
                 {/* Header: ikon, nama, menu titik tiga di kanan atas */}
@@ -75,7 +76,7 @@ export default function KategoriCard({ kategori, letak = null, dipilih = false, 
                     </span>
 
                     <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-lg font-semibold" title={kategori.nama}>
+                        <h2 className="truncate text-lg font-semibold">
                             {kategori.nama}
                         </h2>
 
@@ -152,4 +153,4 @@ export default function KategoriCard({ kategori, letak = null, dipilih = false, 
             </div>
         </Card>
     );
-}
+}
