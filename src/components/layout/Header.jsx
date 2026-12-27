@@ -4,6 +4,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import UserMenu from "@/components/layout/UserMenu";
 import SearchBox from "@/components/layout/SearchBox";
+import Notifikasi from "@/components/layout/Notifikasi";
 
 // Judul yang tampil di header untuk tiap bagian halaman.
 const PAGE_TITLES = [
@@ -20,8 +21,6 @@ function getPageTitle(pathname) {
     return page ? page.title : "WorkLog";
 }
 
-// Kolom pencarian dan lonceng notifikasi akan ditambahkan di header ini
-// pada langkah pencarian dan notifikasi.
 export default function Header({ name, email }) {
     const pathname = usePathname();
 
@@ -33,6 +32,7 @@ export default function Header({ name, email }) {
 
             <div className="ml-auto flex items-center gap-2 md:gap-4">
                 <SearchBox />
+                <Notifikasi />
                 <UserMenu name={name} email={email} />
             </div>
         </header>

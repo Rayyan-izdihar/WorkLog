@@ -5,13 +5,9 @@ import { useRouter } from "next/navigation";
 import { Folders, ListChecks, LoaderCircle, Search, X } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import useClickOutside from "@/hooks/useClickOutside";
+import { formatLetak } from "@/lib/letak";
 
 const HASIL_KOSONG = { folder: [], kategori: [], tugas: [] };
-
-// Letak ditulis "Folder / Kategori". Bagian yang tidak ada dilewati.
-function formatLetak(...bagian) {
-    return bagian.filter(Boolean).join(" / ");
-}
 
 // Kolom pencarian global di header: folder, kategori, dan tugas.
 // Hasil muncul setelah pengguna berhenti mengetik 300 ms (minimal 2 huruf). Ctrl+K memfokuskan kolom ini.
@@ -20,6 +16,7 @@ export default function SearchBox() {
     const router = useRouter();
     const wadahRef = useRef(null);
     const inputRef = useRef(null);
+    const daftarRef = useRef(null);
 
     const [kata, setKata] = useState("");
     const [hasil, setHasil] = useState(HASIL_KOSONG);
@@ -132,13 +129,24 @@ export default function SearchBox() {
         tutup();
     }
 
+    // Menyorot hasil lewat keyboard, lalu menggulung daftar agar sorotan tetap terlihat.
+    function pilih(indeks) {
+        setSorot(indeks);
+
+        if (indeks === 0) {
+            daftarRef.current?.scrollTo({ top: 0 }); // judul kelompok pertama ikut terlihat
+        } else {
+            daftarRef.current?.querySelector(`[data-indeks="${indeks}"]`)?.scrollIntoView({ block: "nearest" });
+        }
+    }
+
     function handleKeyDown(e) {
-        if (e.key === "ArrowDown" && daftar.length > 0) {
+        if ((e.key === "ArrowDown" || e.key === "PageDown") && daftar.length > 0) {
             e.preventDefault();
-            setSorot((indeksSorot + 1) % daftar.length);
-        } else if (e.key === "ArrowUp" && daftar.length > 0) {
+            pilih((indeksSorot + 1) % daftar.length);
+        } else if ((e.key === "ArrowUp" || e.key === "PageUp") && daftar.length > 0) {
             e.preventDefault();
-            setSorot((indeksSorot - 1 + daftar.length) % daftar.length);
+            pilih((indeksSorot - 1 + daftar.length) % daftar.length);
         } else if (e.key === "Enter" && siapCari && daftar[indeksSorot]) {
             e.preventDefault();
             buka(daftar[indeksSorot]);
@@ -163,8 +171,9 @@ export default function SearchBox() {
                         <button
                             key={item.kunci}
                             type="button"
+                            data-indeks={indeks}
                             onClick={() => buka(item)}
-                            onMouseEnter={() => setSorot(indeks)}
+                            onMouseMove={() => setSorot(indeks)}
                             className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left ${
                                 indeks === indeksSorot ? "bg-mint" : ""
                             }`}
@@ -230,7 +239,7 @@ export default function SearchBox() {
                 ref={wadahRef}
                 className={`${
                     mobileAktif ? "fixed inset-x-3 top-3 z-50" : "hidden"
-                } md:relative md:inset-auto md:top-auto md:z-auto md:block md:w-72 lg:w-96`}
+                } md:relative md:inset-auto md:top-auto md:z-auto md:block md:w-56 lg:w-96`}
             >
                 <div className="relative">
                     <Search className="pointer-events-none absolute top-1/2 left-4 size-[1.125rem] -translate-y-1/2 text-ink-soft" />
@@ -242,6 +251,7 @@ export default function SearchBox() {
                         onChange={(e) => {
                             setKata(e.target.value);
                             setSorot(0);
+                            daftarRef.current?.scrollTo({ top: 0 });
                             setTerbuka(true);
                         }}
                         onFocus={() => setTerbuka(true)}
@@ -276,7 +286,10 @@ export default function SearchBox() {
                 </div>
 
                 {terbuka && kata !== "" && (
-                    <div className="absolute top-full right-0 left-0 z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl bg-paper p-2 shadow-card ring-1 ring-line">
+                    <div
+                        ref={daftarRef}
+                        className="absolute top-full right-0 left-0 z-40 mt-2 max-h-[55vh] overflow-y-auto rounded-2xl bg-paper p-2 shadow-card ring-1 ring-line"
+                    >
                         {renderIsiDropdown()}
                     </div>
                 )}

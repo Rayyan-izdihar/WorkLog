@@ -16,6 +16,7 @@ import { useToast } from "@/components/layout/ToastProvider";
 import useUrutan from "@/hooks/useUrutan";
 import { formatTanggal, formatWaktu } from "@/lib/date";
 import { kirimJson } from "@/lib/kirimJson";
+import { formatLetak } from "@/lib/letak";
 import { urutkanDaftar } from "@/lib/urutan";
 
 const PILIHAN_URUTAN = [
@@ -26,12 +27,6 @@ const PILIHAN_URUTAN = [
 
 const BAWAAN_URUTAN = { kunci: "nama", arah: "asc" };
 const KUNCI_URUTAN = PILIHAN_URUTAN.map((pilihan) => pilihan.kunci);
-
-// Letak asal ditulis seperti alamat di File Explorer: "Folder / Kategori".
-// Kategori yang tidak berada di folder cukup ditulis namanya.
-function formatLetak(namaFolder, namaKategori) {
-    return namaFolder ? `${namaFolder} / ${namaKategori}` : namaKategori;
-}
 
 // Nilai yang dibandingkan untuk tiap pilihan urutan. Satu pilihan berlaku untuk kedua tabel sekaligus.
 const NILAI_KATEGORI = {

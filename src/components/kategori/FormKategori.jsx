@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import Button from "@/components/Button";
 import KolomIsian from "@/components/KolomIsian";
 import KotakPesan from "@/components/KotakPesan";
+import { kirimJson } from "@/lib/kirimJson";
 
 const DAFTAR_WARNA = ["#006766", "#4F46E5", "#0D9488", "#F59E0B", "#EC4899", "#8B5CF6", "#EF4444", "#3B82F6", "#84CC16", "#64748B"];
 
@@ -36,27 +37,17 @@ export default function FormKategori({ kategori, daftarFolder = [], idFolderAwal
         setError("");
         setLoading(true);
 
-        try {
-            const url = isEdit ? `/api/kategori/${kategori.id_kategori}` : "/api/kategori";
+        const url = isEdit ? `/api/kategori/${kategori.id_kategori}` : "/api/kategori";
+        const body = { nama, deskripsi, warna, id_folder: idFolder };
+        const { ok, data } = await kirimJson(url, isEdit ? "PATCH" : "POST", body);
+        setLoading(false);
 
-            const response = await fetch(url, {
-                method: isEdit ? "PATCH" : "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nama, deskripsi, warna, id_folder: idFolder }),
-            });
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError(data.pesan);
-                return;
-            }
-
-            onSaved(data.pesan);
-        } catch {
-            setError("Tidak dapat terhubung ke server");
-        } finally {
-            setLoading(false);
+        if (!ok) {
+            setError(data.pesan);
+            return;
         }
+
+        onSaved(data.pesan);
     }
 
     return (

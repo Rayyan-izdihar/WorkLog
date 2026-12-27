@@ -6,7 +6,8 @@ import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 // PATCH /api/tugas/[id]/status: ubah status tugas (Belum, Proses, Selesai).
 //
 // - Menjadi Selesai: selesai_pada diisi (jika belum terisi).
-// - Keluar dari Selesai: selesai_pada dikosongkan dan penanda notifikasi dibaca direset.
+// - Keluar dari Selesai: selesai_pada dikosongkan.
+// - Status berubah: penanda notifikasi dibaca direset.
 // Pada UPDATE, nama kolom di sisi kanan (status, selesai_pada) selalu berarti nilai LAMA.
 export async function PATCH(request, { params }) {
     const pengguna = await ambilPenggunaAktif();
@@ -34,7 +35,7 @@ export async function PATCH(request, { params }) {
              SET status = $1::varchar,
                  selesai_pada = CASE WHEN $1::varchar = 'Selesai' THEN COALESCE(selesai_pada, NOW()) ELSE NULL END,
                  notifikasi_dibaca_tahap = CASE
-                     WHEN status = 'Selesai' AND $1::varchar <> 'Selesai' THEN NULL
+                     WHEN status <> $1::varchar THEN NULL
                      ELSE notifikasi_dibaca_tahap
                  END,
                  diubah_pada = NOW()

@@ -46,9 +46,11 @@ export async function PATCH(request, { params }) {
             return galat("Kategori tidak ditemukan", 404);
         }
 
+        // Di sisi kanan, "deadline" masih nilai LAMA. Jika berubah, penanda notifikasi dibaca direset.
         await query(
             `UPDATE tugas
-             SET judul = $1, deskripsi = $2, id_kategori = $3, level = $4, deadline = $5, diubah_pada = NOW()
+             SET judul = $1, deskripsi = $2, id_kategori = $3, level = $4, deadline = $5::date, diubah_pada = NOW(),
+                 notifikasi_dibaca_tahap = CASE WHEN deadline <> $5::date THEN NULL ELSE notifikasi_dibaca_tahap END
              WHERE id_tugas = $6 AND id_pengguna = $7`,
             [judul, deskripsi || null, id_kategori, level || null, deadline, id, pengguna.id_pengguna]
         );
