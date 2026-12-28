@@ -20,6 +20,7 @@ export default async function DetailTugasPage({ params }) {
         `SELECT t.id_tugas, t.id_kategori, t.judul, t.deskripsi, t.level, t.status,
                 TO_CHAR(t.deadline, 'YYYY-MM-DD') AS deadline,
                 (t.deadline - CURRENT_DATE) AS sisa_hari,
+                (t.deadline - t.selesai_pada::date) AS selisih_selesai,
                 TO_CHAR(t.dibuat_pada, 'YYYY-MM-DD HH24:MI') AS dibuat_pada,
                 TO_CHAR(t.diubah_pada, 'YYYY-MM-DD HH24:MI') AS diubah_pada,
                 TO_CHAR(t.selesai_pada, 'YYYY-MM-DD HH24:MI') AS selesai_pada,
@@ -50,4 +51,4 @@ export default async function DetailTugasPage({ params }) {
     );
 
     return <TugasDetail tugas={tugas} daftarKategori={hasilDaftarKategori.rows} />;
-}
+}

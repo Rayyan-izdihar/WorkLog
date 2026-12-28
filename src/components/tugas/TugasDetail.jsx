@@ -12,7 +12,7 @@ import Modal from "@/components/Modal";
 import { useToast } from "@/components/layout/ToastProvider";
 import FormTugas from "@/components/tugas/FormTugas";
 import LevelBadge from "@/components/tugas/LevelBadge";
-import SisaHari from "@/components/tugas/SisaHari";
+import Linimasa from "@/components/tugas/Linimasa";
 import StatusSelect from "@/components/tugas/StatusSelect";
 import { formatTanggal, formatWaktu } from "@/lib/date";
 import { kirimJson } from "@/lib/kirimJson";
@@ -27,7 +27,7 @@ function BarisInfo({ label, children }) {
     );
 }
 
-// Isi halaman /tugas/[id]: judul, deskripsi lengkap, keterangan, dan aksi.
+// Isi halaman /tugas/[id]: kiri berisi judul, aksi, deskripsi, dan linimasa; kanan berisi keterangan.
 export default function TugasDetail({ tugas, daftarKategori }) {
     const router = useRouter();
     const { showToast } = useToast();
@@ -68,27 +68,33 @@ export default function TugasDetail({ tugas, daftarKategori }) {
                 ]}
             />
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_27rem]">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
                 <Card className="space-y-6">
                     <div>
-                        <h2 className="text-3xl leading-tight font-semibold break-words">{tugas.judul}</h2>
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <h2 className="min-w-0 flex-1 basis-56 text-2xl leading-tight font-semibold break-words sm:text-3xl">
+                                {tugas.judul}
+                            </h2>
+
+                            <div className="flex gap-2">
+                                <Button variant="outline" size="sm" icon={Pencil} onClick={() => setFormOpen(true)}>
+                                    Edit
+                                </Button>
+                                <Button variant="dangerGhost" size="sm" icon={Trash2} onClick={() => setConfirmOpen(true)}>
+                                    Hapus
+                                </Button>
+                            </div>
+                        </div>
                     </div>
 
-                    <div>
+                    <div className="border-b border-line pb-6">
                         <h3 className="mb-2 text-sm font-semibold tracking-wide text-ink-soft uppercase">Deskripsi</h3>
                         <p className={`whitespace-pre-wrap break-words ${tugas.deskripsi ? "" : "text-ink-soft italic"}`}>
                             {tugas.deskripsi || "Tanpa deskripsi"}
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-3 border-t border-line pt-6">
-                        <Button variant="outline" icon={Pencil} onClick={() => setFormOpen(true)}>
-                            Edit
-                        </Button>
-                        <Button variant="dangerGhost" icon={Trash2} onClick={() => setConfirmOpen(true)}>
-                            Hapus
-                        </Button>
-                    </div>
+                    <Linimasa tugas={tugas} />
                 </Card>
 
                 <Card className="self-start">
@@ -99,12 +105,7 @@ export default function TugasDetail({ tugas, daftarKategori }) {
                             <StatusSelect idTugas={tugas.id_tugas} status={tugas.status} />
                         </BarisInfo>
 
-                        <BarisInfo label="Deadline">
-                            <div className="flex flex-col items-end">
-                                <span>{formatTanggal(tugas.deadline)}</span>
-                                <SisaHari sisaHari={tugas.sisa_hari} status={tugas.status} />
-                            </div>
-                        </BarisInfo>
+                        <BarisInfo label="Deadline">{formatTanggal(tugas.deadline)}</BarisInfo>
 
                         <BarisInfo label="Level">
                             <LevelBadge level={tugas.level} />
@@ -135,10 +136,7 @@ export default function TugasDetail({ tugas, daftarKategori }) {
                             </Link>
                         </BarisInfo>
 
-                        <BarisInfo label="Dibuat">{formatWaktu(tugas.dibuat_pada)}</BarisInfo>
                         <BarisInfo label="Diubah">{formatWaktu(tugas.diubah_pada)}</BarisInfo>
-
-                        {tugas.selesai_pada && <BarisInfo label="Diselesaikan">{formatWaktu(tugas.selesai_pada)}</BarisInfo>}
                     </dl>
                 </Card>
             </div>
@@ -165,4 +163,4 @@ export default function TugasDetail({ tugas, daftarKategori }) {
             />
         </div>
     );
-}
+}
