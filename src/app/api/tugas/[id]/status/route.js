@@ -1,6 +1,6 @@
 import { query } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
-import { DAFTAR_STATUS } from "@/lib/pilihanTugas";
+import { DAFTAR_STATUS } from "@/lib/daftarPilihan";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // PATCH /api/tugas/[id]/status: ubah status tugas (Belum, Proses, Selesai).

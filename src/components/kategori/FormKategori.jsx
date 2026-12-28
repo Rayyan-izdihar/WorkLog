@@ -6,8 +6,7 @@ import Button from "@/components/Button";
 import KolomIsian from "@/components/KolomIsian";
 import KotakPesan from "@/components/KotakPesan";
 import { kirimJson } from "@/lib/kirimJson";
-
-const DAFTAR_WARNA = ["#006766", "#2DD4BF", "#15803D", "#84CC16", "#EAB308", "#F97316", "#DC2626","#EC4899", "#A78BFA", "#7E22CE", "#1E3A8A", "#3B82F6", "#78350F", "#64748B",];
+import { DAFTAR_WARNA } from "@/lib/daftarPilihan";
 
 // Formulir tambah dan edit kategori.
 // kategori: data kategori saat edit, atau null saat tambah.
@@ -15,7 +14,7 @@ const DAFTAR_WARNA = ["#006766", "#2DD4BF", "#15803D", "#84CC16", "#EAB308", "#F
 // onSaved(pesan): dipanggil setelah berhasil disimpan.
 export default function FormKategori({ kategori, daftarFolder = [], idFolderAwal = "", onSaved, onCancel }) {
     const isEdit = Boolean(kategori);
-    const warnaAwal = kategori?.warna ?? DAFTAR_WARNA[0];
+    const warnaAwal = kategori?.warna ?? DAFTAR_WARNA[0].kode;
 
     const [nama, setNama] = useState(kategori?.nama ?? "");
     const [deskripsi, setDeskripsi] = useState(kategori?.deskripsi ?? "");
@@ -23,9 +22,6 @@ export default function FormKategori({ kategori, daftarFolder = [], idFolderAwal
     const [idFolder, setIdFolder] = useState(String(kategori ? (kategori.id_folder ?? "") : idFolderAwal));
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-
-    // Jika warna awal kategori tidak ada di daftar, tetap ditampilkan agar tidak hilang.
-    const pilihanWarna = DAFTAR_WARNA.includes(warnaAwal.toUpperCase()) ? DAFTAR_WARNA : [warnaAwal, ...DAFTAR_WARNA];
 
     const pilihanFolder = [
         { nilai: "", label: "Tanpa folder" },
@@ -88,19 +84,20 @@ export default function FormKategori({ kategori, daftarFolder = [], idFolderAwal
                 <p className="mb-2 text-sm font-medium">Warna</p>
 
                 <div className="flex flex-wrap gap-3">
-                    {pilihanWarna.map((pilihan) => (
+                    {DAFTAR_WARNA.map(( {kode, title}) => (
                         <button
-                            key={pilihan}
+                            key={kode}
                             type="button"
-                            onClick={() => setWarna(pilihan)}
-                            aria-label={`Warna ${pilihan}`}
-                            aria-pressed={warna === pilihan}
-                            style={{ backgroundColor: pilihan }}
+                            onClick={() => setWarna(kode)}
+                            title={title}
+                            aria-label={`Warna ${title}`}
+                            aria-pressed={warna === kode}
+                            style={{ backgroundColor: kode }}
                             className={`grid size-10 place-items-center rounded-full text-white ring-offset-2 transition-shadow ${
-                                warna === pilihan ? "ring-2 ring-ink" : "hover:ring-2 hover:ring-line"
+                                warna === kode ? "ring-2 ring-ink" : "hover:ring-2 hover:ring-line"
                             }`}
                         >
-                            {warna === pilihan && <Check className="size-5" />}
+                            {warna === kode && <Check className="size-5" />}
                         </button>
                     ))}
                 </div>

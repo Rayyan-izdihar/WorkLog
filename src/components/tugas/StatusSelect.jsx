@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { STATUS_STYLES } from "@/components/StatusBadge";
 import { useToast } from "@/components/layout/ToastProvider";
 import { kirimJson } from "@/lib/kirimJson";
-import { DAFTAR_STATUS } from "@/lib/pilihanTugas";
+import { DAFTAR_STATUS } from "@/lib/daftarPilihan";
 
 // Pilihan status yang langsung tersimpan saat diganti (ubah status cepat).
 // Dipakai di tabel daftar tugas dan di halaman detail tugas.

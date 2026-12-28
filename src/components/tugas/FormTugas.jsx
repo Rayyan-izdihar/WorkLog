@@ -5,7 +5,7 @@ import Button from "@/components/Button";
 import KolomIsian from "@/components/KolomIsian";
 import KotakPesan from "@/components/KotakPesan";
 import { kirimJson } from "@/lib/kirimJson";
-import { DAFTAR_LEVEL, DAFTAR_PRIORITAS, PRIORITAS_BAWAAN } from "@/lib/pilihanTugas";
+import { DAFTAR_LEVEL, DAFTAR_PRIORITAS, PRIORITAS_BAWAAN } from "@/lib/daftarPilihan";
 
 const PILIHAN_LEVEL = [{ nilai: "", label: "Tanpa level" }, ...DAFTAR_LEVEL.map((nilai) => ({ nilai, label: nilai }))];
 

@@ -17,7 +17,7 @@ import FormPindahTugas from "@/components/tugas/FormPindahTugas";
 import FormTugas from "@/components/tugas/FormTugas";
 import TugasTabel from "@/components/tugas/TugasTabel";
 import useModePilih from "@/hooks/useModePilih";
-import { DAFTAR_PRIORITAS, DAFTAR_STATUS } from "@/lib/pilihanTugas";
+import { DAFTAR_PRIORITAS, DAFTAR_STATUS } from "@/lib/daftarPilihan";
 import useUrutan from "@/hooks/useUrutan";
 import { kirimJson } from "@/lib/kirimJson";
 import { urutkanDaftar } from "@/lib/urutan";
