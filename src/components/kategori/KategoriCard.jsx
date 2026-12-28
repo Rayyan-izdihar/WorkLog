@@ -104,14 +104,15 @@ export default function KategoriCard({ kategori, letak = null, dipilih = false, 
                     />
                 </div>
 
-                {/* Deskripsi: teks biasa, maksimal 2 baris lalu "..." */}
-                <p
-                    className={`line-clamp-2 text-sm ${kategori.deskripsi ? "text-ink-soft" : "text-ink-soft/70 italic"}`}
-                    title={kategori.deskripsi || undefined}
-                >
-                    {kategori.deskripsi || "Tanpa deskripsi"}
-                </p>
             </div>
+
+            {/* Deskripsi: teks biasa, maksimal 2 baris lalu "..." */}
+            <p
+                className={`line-clamp-2 text-sm ${kategori.deskripsi ? "text-ink-soft" : "text-ink-soft/70 italic"}`}
+                title={kategori.deskripsi || undefined}
+            >
+                {kategori.deskripsi || "Tanpa deskripsi"}
+            </p>
 
             <hr className="mt-auto border-line" />
 

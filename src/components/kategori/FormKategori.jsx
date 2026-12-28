@@ -7,7 +7,7 @@ import KolomIsian from "@/components/KolomIsian";
 import KotakPesan from "@/components/KotakPesan";
 import { kirimJson } from "@/lib/kirimJson";
 
-const DAFTAR_WARNA = ["#006766", "#4F46E5", "#0D9488", "#F59E0B", "#EC4899", "#8B5CF6", "#EF4444", "#3B82F6", "#84CC16", "#64748B"];
+const DAFTAR_WARNA = ["#006766", "#2DD4BF", "#15803D", "#84CC16", "#EAB308", "#F97316", "#DC2626","#EC4899", "#A78BFA", "#7E22CE", "#1E3A8A", "#3B82F6", "#78350F", "#64748B",];
 
 // Formulir tambah dan edit kategori.
 // kategori: data kategori saat edit, atau null saat tambah.
@@ -116,4 +116,4 @@ export default function FormKategori({ kategori, daftarFolder = [], idFolderAwal
             </div>
         </form>
     );
-}
+}
