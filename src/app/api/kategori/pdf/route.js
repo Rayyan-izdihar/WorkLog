@@ -35,7 +35,7 @@ export async function POST(request) {
         }
 
         const hasilTugas = await query(
-            `SELECT id_kategori, judul, level, status, TO_CHAR(deadline, 'YYYY-MM-DD') AS deadline
+            `SELECT id_kategori, judul, prioritas, level, status, TO_CHAR(deadline, 'YYYY-MM-DD') AS deadline
              FROM tugas
              WHERE id_pengguna = $1 AND dihapus_pada IS NULL AND status <> 'Selesai'
                AND id_kategori = ANY($2::int[])
@@ -60,7 +60,7 @@ export async function POST(request) {
                 nama: kategori.nama,
                 tugas: hasilTugas.rows
                     .filter((tugas) => tugas.id_kategori === kategori.id_kategori)
-                    .map(({ judul, deadline, level, status }) => ({ judul, deadline, level, status })),
+                    .map(({ judul, deadline, prioritas, level, status }) => ({ judul, deadline, prioritas, level, status })),
             });
         }
 

@@ -5,34 +5,26 @@ import Button from "@/components/Button";
 import KolomIsian from "@/components/KolomIsian";
 import KotakPesan from "@/components/KotakPesan";
 import { kirimJson } from "@/lib/kirimJson";
+import { DAFTAR_LEVEL, DAFTAR_PRIORITAS, PRIORITAS_BAWAAN } from "@/lib/pilihanTugas";
 
-const PILIHAN_LEVEL = [
-    { nilai: "", label: "Tanpa level" },
-    { nilai: "Mudah", label: "Mudah" },
-    { nilai: "Sedang", label: "Sedang" },
-    { nilai: "Sulit", label: "Sulit" },
-];
+const PILIHAN_LEVEL = [{ nilai: "", label: "Tanpa level" }, ...DAFTAR_LEVEL.map((nilai) => ({ nilai, label: nilai }))];
+
+const PILIHAN_PRIORITAS = DAFTAR_PRIORITAS.map((nilai) => ({ nilai, label: nilai }));
 
 // Formulir tambah dan edit tugas.
 // tugas: data tugas saat edit, atau null saat tambah.
-// idKategoriAwal: kategori yang terpilih saat tambah tugas baru.
-// daftarKategori: semua kategori aktif milik pengguna (untuk memindahkan tugas lewat pilihan kategori).
+// idKategori: kategori tujuan saat tambah. Memindahkan tugas dilakukan lewat mode pilih, bukan di sini.
 // onSaved(pesan): dipanggil setelah berhasil disimpan.
-export default function FormTugas({ tugas, idKategoriAwal, daftarKategori, onSaved, onCancel }) {
+export default function FormTugas({ tugas, idKategori, onSaved, onCancel }) {
     const isEdit = Boolean(tugas);
 
     const [judul, setJudul] = useState(tugas?.judul ?? "");
     const [deskripsi, setDeskripsi] = useState(tugas?.deskripsi ?? "");
-    const [idKategori, setIdKategori] = useState(String(tugas?.id_kategori ?? idKategoriAwal));
+    const [prioritas, setPrioritas] = useState(tugas?.prioritas ?? PRIORITAS_BAWAAN);
     const [level, setLevel] = useState(tugas?.level ?? "");
     const [deadline, setDeadline] = useState(tugas?.deadline ?? "");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-
-    const pilihanKategori = daftarKategori.map((kategori) => ({
-        nilai: String(kategori.id_kategori),
-        label: kategori.nama,
-    }));
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -43,7 +35,9 @@ export default function FormTugas({ tugas, idKategoriAwal, daftarKategori, onSav
         const { ok, data } = await kirimJson(url, isEdit ? "PATCH" : "POST", {
             judul,
             deskripsi,
-            id_kategori: idKategori,
+            // Saat edit, kategori tidak diubah.
+            ...(isEdit ? {} : { id_kategori: String(idKategori) }),
+            prioritas,
             level,
             deadline,
         });
@@ -83,20 +77,20 @@ export default function FormTugas({ tugas, idKategoriAwal, daftarKategori, onSav
             />
 
             <KolomIsian
-                label="Kategori"
-                nama="id_kategori"
-                nilai={idKategori}
-                saatBerubah={setIdKategori}
-                pilihan={pilihanKategori}
+                label="Deadline"
+                nama="deadline"
+                jenis="date"
+                nilai={deadline}
+                saatBerubah={setDeadline}
             />
 
             <div className="grid gap-5 sm:grid-cols-2">
                 <KolomIsian
-                    label="Deadline"
-                    nama="deadline"
-                    jenis="date"
-                    nilai={deadline}
-                    saatBerubah={setDeadline}
+                    label="Prioritas"
+                    nama="prioritas"
+                    nilai={prioritas}
+                    saatBerubah={setPrioritas}
+                    pilihan={PILIHAN_PRIORITAS}
                 />
 
                 <KolomIsian

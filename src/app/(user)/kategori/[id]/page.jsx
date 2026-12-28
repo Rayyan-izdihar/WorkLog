@@ -31,7 +31,7 @@ export default async function DaftarTugasPage({ params }) {
 
     // Tugas aktif di kategori ini. Tanggal dikirim sebagai teks, sisa hari dihitung di database.
     const hasilTugas = await query(
-        `SELECT id_tugas, id_kategori, judul, deskripsi, level, status,
+        `SELECT id_tugas, id_kategori, judul, deskripsi, prioritas, level, status,
                 TO_CHAR(deadline, 'YYYY-MM-DD') AS deadline,
                 (deadline - CURRENT_DATE) AS sisa_hari
          FROM tugas

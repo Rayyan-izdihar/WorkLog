@@ -7,9 +7,10 @@ import { formatTanggal, formatWaktu } from "@/lib/date";
 import Breadcrumb from "@/components/Breadcrumb";
 import StatusBadge from "@/components/StatusBadge";
 import LevelBadge from "@/components/tugas/LevelBadge";
+import PrioritasBadge from "@/components/tugas/PrioritasBadge";
 import TombolPulihkan from "@/components/sampah/TombolPulihkan";
 
-const KOLOM = "md:grid-cols-[minmax(0,1fr)_7rem_9rem_8rem_10rem]";
+const KOLOM = "lg:grid-cols-[minmax(0,1fr)_7rem_7rem_8rem_8rem_11rem]";
 
 // Detail satu kategori di sampah: daftar tugas yang ikut terhapus bersamanya.
 // Tugas di sini hanya bisa dilihat. Memulihkannya berarti memulihkan kategorinya.
@@ -43,7 +44,7 @@ export default async function DetailKategoriSampahPage({ params }) {
     }
 
     const hasilTugas = await query(
-        `SELECT id_tugas, judul, level, status,
+        `SELECT id_tugas, judul, prioritas, level, status,
                 TO_CHAR(deadline, 'YYYY-MM-DD') AS deadline,
                 TO_CHAR(dihapus_pada, 'YYYY-MM-DD HH24:MI') AS dihapus_pada
          FROM tugas
@@ -111,9 +112,10 @@ export default async function DetailKategoriSampahPage({ params }) {
                     ) : (
                         <>
                             <div
-                                className={`hidden gap-4 border-b border-line px-6 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase md:grid ${KOLOM}`}
+                                className={`hidden gap-4 border-b border-line px-6 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase lg:grid ${KOLOM}`}
                             >
                                 <span>Tugas</span>
+                                <span className="text-center">Prioritas</span>
                                 <span className="text-center">Level</span>
                                 <span>Deadline</span>
                                 <span className="text-center">Status</span>
@@ -125,17 +127,21 @@ export default async function DetailKategoriSampahPage({ params }) {
                                     key={tugas.id_tugas}
                                     className={`grid grid-cols-2 items-center gap-x-4 gap-y-3 border-b border-line px-6 py-4 last:border-b-0 ${KOLOM}`}
                                 >
-                                    <p className="col-span-2 truncate font-semibold md:col-span-1" title={tugas.judul}>
+                                    <p className="col-span-2 truncate font-semibold lg:col-span-1" title={tugas.judul}>
                                         {tugas.judul}
                                     </p>
 
-                                    <div className="md:flex md:justify-center">
+                                    <div className="lg:flex lg:justify-center">
+                                        <PrioritasBadge prioritas={tugas.prioritas} />
+                                    </div>
+
+                                    <div className="lg:flex lg:justify-center">
                                         <LevelBadge level={tugas.level} />
                                     </div>
 
                                     <span className="text-sm">{formatTanggal(tugas.deadline)}</span>
 
-                                    <div className="md:flex md:justify-center">
+                                    <div className="lg:flex lg:justify-center">
                                         <StatusBadge status={tugas.status} />
                                     </div>
 

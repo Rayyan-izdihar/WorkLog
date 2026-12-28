@@ -4,23 +4,25 @@ import ActionMenu from "@/components/ActionMenu";
 import Checkbox from "@/components/Checkbox";
 import Nonaktif from "@/components/Nonaktif";
 import LevelBadge from "@/components/tugas/LevelBadge";
+import PrioritasBadge from "@/components/tugas/PrioritasBadge";
 import SisaHari from "@/components/tugas/SisaHari";
 import StatusSelect from "@/components/tugas/StatusSelect";
 import { formatTanggal } from "@/lib/date";
 
-// Kolom tabel: judul, level, deadline, status, menu.
+// Kolom tabel: judul, prioritas, level, deadline, status, menu.
 // Di layar lebar tampil sebagai tabel; di layar kecil tiap tugas menjadi blok bertumpuk.
-// Kolom level dan status rata tengah (header dan isinya); judul dan deadline rata kiri.
+// Kolom prioritas, level, dan status rata tengah (header dan isinya); judul dan deadline rata kiri.
 // mode: hasil useModePilih. Saat aktif, klik di mana saja pada baris memilih tugas.
-const KOLOM = "md:grid-cols-[minmax(0,1fr)_10rem_9rem_9rem_3rem]";
+const KOLOM = "lg:grid-cols-[minmax(0,1fr)_7rem_7rem_8rem_9rem_3rem]";
 
 export default function TugasTabel({ daftarTugas, mode, onEdit, onHapus }) {
     return (
         <div className="rounded-card bg-paper shadow-card">
             <div
-                className={`hidden gap-4 border-b border-line px-6 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase md:grid ${KOLOM}`}
+                className={`hidden gap-4 border-b border-line px-6 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase lg:grid ${KOLOM}`}
             >
                 <span>Judul</span>
+                <span className="text-center">Prioritas</span>
                 <span className="text-center">Level</span>
                 <span>Deadline</span>
                 <span className="text-center">Status</span>
@@ -38,7 +40,7 @@ export default function TugasTabel({ daftarTugas, mode, onEdit, onHapus }) {
                         mode.aktif ? "cursor-pointer" : ""
                     } ${dipilih ? "bg-brand-50" : ""}`}
                 >
-                    <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
+                    <div className="col-span-2 flex min-w-0 items-center gap-3 lg:col-span-1">
                         {mode.aktif && (
                             <Checkbox
                                 checked={dipilih}
@@ -60,7 +62,11 @@ export default function TugasTabel({ daftarTugas, mode, onEdit, onHapus }) {
                         </Nonaktif>
                     </div>
 
-                    <div className="md:flex md:justify-center">
+                    <div className="lg:flex lg:justify-center">
+                        <PrioritasBadge prioritas={tugas.prioritas} />
+                    </div>
+
+                    <div className="lg:flex lg:justify-center">
                         <LevelBadge level={tugas.level} />
                     </div>
 
@@ -69,11 +75,11 @@ export default function TugasTabel({ daftarTugas, mode, onEdit, onHapus }) {
                         <SisaHari sisaHari={tugas.sisa_hari} status={tugas.status} />
                     </div>
 
-                    <Nonaktif aktif={mode.aktif} className="md:flex md:justify-center">
+                    <Nonaktif aktif={mode.aktif} className="lg:flex lg:justify-center">
                         <StatusSelect
                             idTugas={tugas.id_tugas}
                             status={tugas.status}
-                            className="md:w-28 md:text-center md:[text-align-last:center]"
+                            className="lg:w-28 lg:text-center lg:[text-align-last:center]"
                         />
                     </Nonaktif>
 

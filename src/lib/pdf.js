@@ -28,7 +28,7 @@ function pastikanRuang(doc, y, dibutuhkan) {
 }
 
 // Membuat dan mengunduh PDF rincian tugas belum selesai.
-// data: { pengguna, hariIni, bagian: [{ folder, kategori: [{ nama, tugas: [{ judul, deadline, level, status }] }] }] }
+// data: { pengguna, hariIni, bagian: [{ folder, kategori: [{ nama, tugas: [{ judul, deadline, prioritas, level, status }] }] }] }
 // Susunan: folder (ditulis sekali) > kategori bernomor > tabel tugas. folder null = "Tanpa folder".
 export function buatPdfTugas(data) {
     const doc = new jsPDF({ unit: "mm", format: "a4" });
@@ -75,16 +75,17 @@ export function buatPdfTugas(data) {
                           nomor + 1,
                           bersihkan(tugas.judul),
                           formatTanggal(tugas.deadline),
+                          tugas.prioritas,
                           tugas.level ?? "-",
                           tugas.status,
                       ])
-                    : [[{ content: "Tidak ada tugas yang belum selesai", colSpan: 5, styles: { textColor: [100, 100, 100] } }]];
+                    : [[{ content: "Tidak ada tugas yang belum selesai", colSpan: 6, styles: { textColor: [100, 100, 100] } }]];
 
             let akhirY = y;
 
             autoTable(doc, {
                 startY: y + 3,
-                head: [["No", "Judul Tugas", "Deadline", "Level", "Status"]],
+                head: [["No", "Judul Tugas", "Deadline", "Prioritas", "Level", "Status"]],
                 body: isiTabel,
                 theme: "grid",
                 margin: { left: MARGIN, right: MARGIN, top: MARGIN_ATAS_BAWAH, bottom: MARGIN_ATAS_BAWAH },
@@ -99,7 +100,7 @@ export function buatPdfTugas(data) {
                     cellPadding: 2.5,
                 },
                 headStyles: { fillColor: WARNA_BRAND, textColor: 255, fontStyle: "bold", halign: "center" },
-                columnStyles: { 0: { cellWidth: 12 }, 1: { halign: "left"}, 2: { cellWidth: 30 }, 3: { cellWidth: 24 }, 4: { cellWidth: 24 } },
+                columnStyles: { 0: { cellWidth: 12 }, 1: { halign: "left"}, 2: { cellWidth: 30 }, 3: { cellWidth: 22 }, 4: { cellWidth: 20 }, 5: { cellWidth: 22 } },
                 didDrawPage: (hook) => {
                     akhirY = hook.cursor.y;
                 },

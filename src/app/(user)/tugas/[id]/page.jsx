@@ -17,7 +17,7 @@ export default async function DetailTugasPage({ params }) {
     // Tugas milik pengguna lain, atau yang sudah di sampah, dianggap tidak ada.
     // Waktu dikirim sebagai teks (zona waktu koneksi sudah WITA, lihat lib/db.js).
     const hasilTugas = await query(
-        `SELECT t.id_tugas, t.id_kategori, t.judul, t.deskripsi, t.level, t.status,
+        `SELECT t.id_tugas, t.id_kategori, t.judul, t.deskripsi, t.prioritas, t.level, t.status,
                 TO_CHAR(t.deadline, 'YYYY-MM-DD') AS deadline,
                 (t.deadline - CURRENT_DATE) AS sisa_hari,
                 (t.deadline - t.selesai_pada::date) AS selisih_selesai,
@@ -38,17 +38,5 @@ export default async function DetailTugasPage({ params }) {
         notFound();
     }
 
-    // Semua kategori aktif, untuk memindahkan tugas lewat formulir edit.
-    // Kategori dalam folder ditulis "Folder / Kategori" supaya mudah dibedakan.
-    const hasilDaftarKategori = await query(
-        `SELECT k.id_kategori,
-                CASE WHEN f.nama IS NULL THEN k.nama ELSE f.nama || ' / ' || k.nama END AS nama
-         FROM kategori k
-         LEFT JOIN folder f ON f.id_folder = k.id_folder
-         WHERE k.id_pengguna = $1 AND k.dihapus_pada IS NULL
-         ORDER BY 2`,
-        [pengguna.id_pengguna]
-    );
-
-    return <TugasDetail tugas={tugas} daftarKategori={hasilDaftarKategori.rows} />;
-}
+    return <TugasDetail tugas={tugas} />;
+}

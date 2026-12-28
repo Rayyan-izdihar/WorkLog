@@ -13,6 +13,7 @@ import { useToast } from "@/components/layout/ToastProvider";
 import FormTugas from "@/components/tugas/FormTugas";
 import LevelBadge from "@/components/tugas/LevelBadge";
 import Linimasa from "@/components/tugas/Linimasa";
+import PrioritasBadge from "@/components/tugas/PrioritasBadge";
 import StatusSelect from "@/components/tugas/StatusSelect";
 import { formatTanggal, formatWaktu } from "@/lib/date";
 import { kirimJson } from "@/lib/kirimJson";
@@ -28,7 +29,7 @@ function BarisInfo({ label, children }) {
 }
 
 // Isi halaman /tugas/[id]: kiri berisi judul, aksi, deskripsi, dan linimasa; kanan berisi keterangan.
-export default function TugasDetail({ tugas, daftarKategori }) {
+export default function TugasDetail({ tugas }) {
     const router = useRouter();
     const { showToast } = useToast();
 
@@ -69,7 +70,7 @@ export default function TugasDetail({ tugas, daftarKategori }) {
             />
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-                <Card className="space-y-6">
+                <Card className="space-y-6 self-start">
                     <div>
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <h2 className="min-w-0 flex-1 basis-56 text-2xl leading-tight font-semibold break-words sm:text-3xl">
@@ -106,6 +107,10 @@ export default function TugasDetail({ tugas, daftarKategori }) {
                         </BarisInfo>
 
                         <BarisInfo label="Deadline">{formatTanggal(tugas.deadline)}</BarisInfo>
+
+                        <BarisInfo label="Prioritas">
+                            <PrioritasBadge prioritas={tugas.prioritas} />
+                        </BarisInfo>
 
                         <BarisInfo label="Level">
                             <LevelBadge level={tugas.level} />
@@ -145,8 +150,6 @@ export default function TugasDetail({ tugas, daftarKategori }) {
                 {formOpen && (
                     <FormTugas
                         tugas={tugas}
-                        idKategoriAwal={tugas.id_kategori}
-                        daftarKategori={daftarKategori}
                         onSaved={handleSaved}
                         onCancel={() => setFormOpen(false)}
                     />
@@ -163,4 +166,4 @@ export default function TugasDetail({ tugas, daftarKategori }) {
             />
         </div>
     );
-}
+}

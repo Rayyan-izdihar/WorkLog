@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { query } from "@/lib/db";
-
-export const DAFTAR_STATUS = ["Belum", "Proses", "Selesai"];
-
-// "" berarti tanpa level (kolom level di database boleh kosong).
-const DAFTAR_LEVEL = ["", "Mudah", "Sedang", "Sulit"];
+import { DAFTAR_LEVEL, DAFTAR_PRIORITAS } from "@/lib/pilihanTugas";
 
 // Memeriksa teks "2026-12-25" benar-benar tanggal yang ada (bukan "2026-02-31").
 function isTanggalValid(teks) {
@@ -19,7 +15,8 @@ export const skemaTugas = z.object({
     judul: z.string().trim().min(1, "Judul tugas wajib diisi").max(150, "Judul tugas maksimal 150 karakter"),
     deskripsi: z.string().trim().max(2000, "Deskripsi maksimal 2000 karakter"),
     id_kategori: z.string().regex(/^[1-9]\d*$/, "Kategori wajib dipilih").transform(Number),
-    level: z.string().refine((nilai) => DAFTAR_LEVEL.includes(nilai), "Level tidak valid"),
+    prioritas: z.enum(DAFTAR_PRIORITAS, { error: "Prioritas tidak valid" }),
+    level: z.string().refine((nilai) => nilai === "" || DAFTAR_LEVEL.includes(nilai), "Level tidak valid"),
     deadline: z
         .string()
         .min(1, "Deadline wajib diisi")

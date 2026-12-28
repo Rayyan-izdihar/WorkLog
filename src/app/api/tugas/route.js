@@ -18,6 +18,7 @@ export async function POST(request) {
         judul: String(body.judul ?? ""),
         deskripsi: String(body.deskripsi ?? ""),
         id_kategori: String(body.id_kategori ?? ""),
+        prioritas: String(body.prioritas ?? ""),
         level: String(body.level ?? ""),
         deadline: String(body.deadline ?? ""),
     });
@@ -26,7 +27,7 @@ export async function POST(request) {
         return galat(hasil.error.issues[0].message, 400);
     }
 
-    const { judul, deskripsi, id_kategori, level, deadline } = hasil.data;
+    const { judul, deskripsi, id_kategori, prioritas, level, deadline } = hasil.data;
 
     try {
         // Tugas hanya boleh dimasukkan ke kategori aktif milik pengguna sendiri.
@@ -36,9 +37,9 @@ export async function POST(request) {
 
         // Deskripsi dan level yang kosong disimpan sebagai NULL.
         await query(
-            `INSERT INTO tugas (id_pengguna, id_kategori, judul, deskripsi, level, deadline)
-             VALUES ($1, $2, $3, $4, $5, $6)`,
-            [pengguna.id_pengguna, id_kategori, judul, deskripsi || null, level || null, deadline]
+            `INSERT INTO tugas (id_pengguna, id_kategori, judul, deskripsi, prioritas, level, deadline)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [pengguna.id_pengguna, id_kategori, judul, deskripsi || null, prioritas, level || null, deadline]
         );
 
         return Response.json({ pesan: "Tugas berhasil ditambahkan" }, { status: 201 });

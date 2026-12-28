@@ -48,6 +48,8 @@ CREATE TABLE tugas (
   id_kategori              INT          NOT NULL REFERENCES kategori(id_kategori) ON DELETE CASCADE,
   judul                    VARCHAR(150) NOT NULL,
   deskripsi                TEXT,
+  prioritas                VARCHAR(10)  NOT NULL DEFAULT 'Normal'
+                           CHECK (prioritas IN ('Rendah', 'Normal', 'Tinggi')),
   level                    VARCHAR(10)
                            CHECK (level IN ('Mudah', 'Sedang', 'Sulit')), -- opsional
   deadline                 DATE         NOT NULL,

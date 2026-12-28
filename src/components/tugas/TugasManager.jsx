@@ -17,28 +17,30 @@ import FormPindahTugas from "@/components/tugas/FormPindahTugas";
 import FormTugas from "@/components/tugas/FormTugas";
 import TugasTabel from "@/components/tugas/TugasTabel";
 import useModePilih from "@/hooks/useModePilih";
+import { DAFTAR_PRIORITAS, DAFTAR_STATUS } from "@/lib/pilihanTugas";
 import useUrutan from "@/hooks/useUrutan";
 import { kirimJson } from "@/lib/kirimJson";
 import { urutkanDaftar } from "@/lib/urutan";
 
-const FILTER_STATUS = ["Semua", "Belum", "Proses", "Selesai"];
+const FILTER_STATUS = ["Semua", ...DAFTAR_STATUS];
 
 const PILIHAN_URUTAN = [
     { kunci: "deadline", label: "Deadline" },
     { kunci: "judul", label: "Judul" },
+    { kunci: "prioritas", label: "Prioritas" },
     { kunci: "status", label: "Status" },
     { kunci: "dibuat", label: "Tanggal dibuat" },
 ];
 
 const BAWAAN_URUTAN = { kunci: "deadline", arah: "asc" };
 const KUNCI_URUTAN = PILIHAN_URUTAN.map((pilihan) => pilihan.kunci);
-const URUTAN_STATUS = { Belum: 0, Proses: 1, Selesai: 2 };
 
 // Nilai yang dibandingkan untuk tiap pilihan urutan. id_tugas dipakai sebagai urutan dibuat (makin besar makin baru).
 const AMBIL_NILAI = {
     deadline: (tugas) => tugas.deadline,
     judul: (tugas) => tugas.judul,
-    status: (tugas) => URUTAN_STATUS[tugas.status],
+    prioritas: (tugas) => DAFTAR_PRIORITAS.indexOf(tugas.prioritas),
+    status: (tugas) => DAFTAR_STATUS.indexOf(tugas.status),
     dibuat: (tugas) => tugas.id_tugas,
 };
 
@@ -227,8 +229,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
                 {formTarget !== null && (
                     <FormTugas
                         tugas={isEditing ? formTarget : null}
-                        idKategoriAwal={kategori.id_kategori}
-                        daftarKategori={daftarKategori}
+                        idKategori={kategori.id_kategori}
                         onSaved={handleSaved}
                         onCancel={() => setFormTarget(null)}
                     />
@@ -277,4 +278,4 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
             />
         </div>
     );
-}
+}
