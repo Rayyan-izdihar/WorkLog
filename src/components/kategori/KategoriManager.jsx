@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FileDown, Folder, FolderInput, FolderPlus, Inbox, LayoutGrid, Pencil, Pin, PinOff, Plus, Trash2 } from "lucide-react";
 import ActionMenu from "@/components/ActionMenu";
 import BarAksiMassal from "@/components/BarAksiMassal";
+import KontrolPilih from "@/components/KontrolPilih";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
-import Checkbox from "@/components/Checkbox";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import MenuUrutkan from "@/components/MenuUrutkan";
@@ -18,6 +18,7 @@ import FormKategori from "@/components/kategori/FormKategori";
 import FormPindahKategori from "@/components/kategori/FormPindahKategori";
 import KategoriCard from "@/components/kategori/KategoriCard";
 import PanelFolder from "@/components/kategori/PanelFolder";
+import useModePilih from "@/hooks/useModePilih";
 import useUrutan from "@/hooks/useUrutan";
 import { kirimJson } from "@/lib/kirimJson";
 import { urutkanDaftar } from "@/lib/urutan";
@@ -70,8 +71,6 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
     const [folderDihapus, setFolderDihapus] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
-    // Pilihan massal berlaku untuk satu tampilan (konteks). Pindah folder otomatis mengosongkannya.
-    const [pilihan, setPilihan] = useState({ konteks: null, ids: [] });
     const [pindahTerbuka, setPindahTerbuka] = useState(false);
     const [hapusMassalTerbuka, setHapusMassalTerbuka] = useState(false);
     const [memproses, setMemproses] = useState(false);
@@ -87,6 +86,7 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
     function pilihFolder(nilai) {
         const alamat = nilai === "semua" ? "/kategori" : `/kategori?folder=${nilai}`;
 
+        mode.keluar();
         window.history.replaceState(null, "", alamat);
     }
 
@@ -116,21 +116,10 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
         (kategori) => kategori.nama
     );
 
-    // Hanya kategori yang sedang tampil yang dianggap terpilih.
-    const kategoriDipilih = pilihan.konteks === terpilih
-        ? kategoriTampil.filter((kategori) => pilihan.ids.includes(kategori.id_kategori))
-        : [];
-    const idDipilih = kategoriDipilih.map((kategori) => kategori.id_kategori);
-
-    function handlePilih(id, nilai) {
-        const baru = nilai ? [...idDipilih, id] : idDipilih.filter((item) => item !== id);
-
-        setPilihan({ konteks: terpilih, ids: baru });
-    }
-
-    function handlePilihSemua(nilai) {
-        setPilihan({ konteks: terpilih, ids: nilai ? kategoriTampil.map((kategori) => kategori.id_kategori) : [] });
-    }
+    // Pilihan massal berlaku untuk satu tampilan (folder yang sedang dibuka).
+    const mode = useModePilih(kategoriTampil.map((kategori) => kategori.id_kategori), terpilih);
+    const idDipilih = mode.dipilih;
+    const kategoriDipilih = kategoriTampil.filter((kategori) => mode.terpilih(kategori.id_kategori));
 
     const jumlahTanpaFolder = daftarKategori.filter((kategori) => kategori.id_folder === null).length;
 
@@ -224,7 +213,7 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
         }
 
         tutupDialog();
-        setPilihan({ konteks: null, ids: [] });
+        mode.keluar();
         showToast(data.pesan);
         router.refresh();
     }
@@ -247,6 +236,7 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
 
             buatPdfTugas(data);
             showToast("PDF berhasil dibuat");
+            mode.keluar();
         } catch (error) {
             console.error("Gagal membuat PDF:", error);
             showToast("PDF gagal dibuat", "error");
@@ -270,8 +260,9 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
                             key={kategori.id_kategori}
                             kategori={kategori}
                             letak={terpilih === "semua" ? (namaFolder.get(kategori.id_folder) ?? "Tanpa folder") : null}
-                            dipilih={idDipilih.includes(kategori.id_kategori)}
-                            onPilih={(nilai) => handlePilih(kategori.id_kategori, nilai)}
+                            modePilih={mode.aktif}
+                            dipilih={mode.terpilih(kategori.id_kategori)}
+                            onPilih={(nilai) => mode.pilih(kategori.id_kategori, nilai)}
                             onEdit={setFormKategori}
                             onHapus={setKategoriDihapus}
                         />
@@ -359,35 +350,26 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
                 </Card>
 
                 {kategoriTampil.length > 0 && (
-                    <div className="flex items-center justify-between gap-3">
-                        <label className="flex cursor-pointer items-center gap-3 text-sm text-ink-soft">
-                            <Checkbox
-                                checked={idDipilih.length === kategoriTampil.length}
-                                indeterminate={idDipilih.length > 0 && idDipilih.length < kategoriTampil.length}
-                                onChange={handlePilihSemua}
-                                label="Pilih semua kategori"
-                            />
-                            Pilih semua
-                        </label>
-
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <KontrolPilih mode={mode} />
                         <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
                     </div>
                 )}
 
                 {renderIsiKanan()}
 
-                {idDipilih.length > 0 && (
+                {mode.aktif && (
                     <BarAksiMassal
-                        teks={`${idDipilih.length} kategori dipilih`}
-                        onBatal={() => setPilihan({ konteks: null, ids: [] })}
+                        teks={idDipilih.length > 0 ? `${idDipilih.length} kategori dipilih` : "Belum ada yang dipilih"}
+                        onBatal={mode.keluar}
                     >
-                        <Button variant="secondary" size="sm" icon={FileDown} loading={mengunduh} onClick={handleUnduhPdf}>
+                        <Button variant="secondary" size="sm" icon={FileDown} disabled={idDipilih.length === 0} loading={mengunduh} onClick={handleUnduhPdf}>
                             Unduh PDF
                         </Button>
-                        <Button variant="secondary" size="sm" icon={FolderInput} onClick={() => setPindahTerbuka(true)}>
+                        <Button variant="secondary" size="sm" disabled={idDipilih.length === 0} icon={FolderInput} onClick={() => setPindahTerbuka(true)}>
                             Pindahkan
                         </Button>
-                        <Button variant="danger" size="sm" icon={Trash2} onClick={() => setHapusMassalTerbuka(true)}>
+                        <Button variant="danger" size="sm" disabled={idDipilih.length === 0} icon={Trash2} onClick={() => setHapusMassalTerbuka(true)}>
                             Hapus
                         </Button>
                     </BarAksiMassal>

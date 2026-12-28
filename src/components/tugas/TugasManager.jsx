@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ClipboardList, Folder, FolderInput, Plus, Trash2 } from "lucide-react";
 import BarAksiMassal from "@/components/BarAksiMassal";
+import KontrolPilih from "@/components/KontrolPilih";
 import Breadcrumb from "@/components/Breadcrumb";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
@@ -15,6 +16,7 @@ import { useToast } from "@/components/layout/ToastProvider";
 import FormPindahTugas from "@/components/tugas/FormPindahTugas";
 import FormTugas from "@/components/tugas/FormTugas";
 import TugasTabel from "@/components/tugas/TugasTabel";
+import useModePilih from "@/hooks/useModePilih";
 import useUrutan from "@/hooks/useUrutan";
 import { kirimJson } from "@/lib/kirimJson";
 import { urutkanDaftar } from "@/lib/urutan";
@@ -53,8 +55,6 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
     const [deleting, setDeleting] = useState(false);
     const [filterStatus, setFilterStatus] = useState("Semua");
 
-    // Pilihan massal: daftar id tugas. Hilang sendiri saat pindah halaman.
-    const [idTerpilih, setIdTerpilih] = useState([]);
     const [pindahTerbuka, setPindahTerbuka] = useState(false);
     const [hapusMassalTerbuka, setHapusMassalTerbuka] = useState(false);
     const [memproses, setMemproses] = useState(false);
@@ -94,16 +94,9 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
         (tugas) => tugas.judul
     );
 
-    // Hanya tugas yang sedang tampil (sesuai filter) yang dianggap terpilih.
-    const idDipilih = idTerpilih.filter((id) => tugasTampil.some((tugas) => tugas.id_tugas === id));
-
-    function handlePilih(id, nilai) {
-        setIdTerpilih(nilai ? [...idDipilih, id] : idDipilih.filter((item) => item !== id));
-    }
-
-    function handlePilihSemua(nilai) {
-        setIdTerpilih(nilai ? tugasTampil.map((tugas) => tugas.id_tugas) : []);
-    }
+    // Pilihan massal. Hilang sendiri saat pindah halaman.
+    const mode = useModePilih(tugasTampil.map((tugas) => tugas.id_tugas));
+    const idDipilih = mode.dipilih;
 
     // Memanggil API massal. Jika berhasil, pilihan dikosongkan dan halaman dimuat ulang.
     async function jalankanAksiMassal(method, body, tutupDialog) {
@@ -118,7 +111,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
         }
 
         tutupDialog();
-        setIdTerpilih([]);
+        mode.keluar();
         showToast(data.pesan);
         router.refresh();
     }
@@ -186,7 +179,13 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
                             ))}
                         </div>
 
-                        <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
+                        {/* ml-auto menjaga Urutkan tetap di kanan saat baris turun di layar kecil */}
+                        <div className="flex w-full flex-wrap items-center gap-3 sm:ml-auto sm:w-auto">
+                            <KontrolPilih mode={mode} />
+                            <div className="ml-auto">
+                                <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
+                            </div>
+                        </div>
                     </div>
 
                     {tugasTampil.length === 0 ? (
@@ -198,9 +197,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
                     ) : (
                         <TugasTabel
                             daftarTugas={tugasTampil}
-                            dipilih={idDipilih}
-                            onPilih={handlePilih}
-                            onPilihSemua={handlePilihSemua}
+                            mode={mode}
                             onEdit={setFormTarget}
                             onHapus={setTugasDihapus}
                         />
@@ -208,12 +205,15 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
                 </>
             )}
 
-            {idDipilih.length > 0 && (
-                <BarAksiMassal teks={`${idDipilih.length} tugas dipilih`} onBatal={() => setIdTerpilih([])}>
-                    <Button variant="secondary" size="sm" icon={FolderInput} onClick={() => setPindahTerbuka(true)}>
+            {mode.aktif && (
+                <BarAksiMassal
+                    teks={idDipilih.length > 0 ? `${idDipilih.length} tugas dipilih` : "Belum ada yang dipilih"}
+                    onBatal={mode.keluar}
+                >
+                    <Button variant="secondary" size="sm" disabled={idDipilih.length === 0} icon={FolderInput} onClick={() => setPindahTerbuka(true)}>
                         Pindahkan
                     </Button>
-                    <Button variant="danger" size="sm" icon={Trash2} onClick={() => setHapusMassalTerbuka(true)}>
+                    <Button variant="danger" size="sm" disabled={idDipilih.length === 0} icon={Trash2} onClick={() => setHapusMassalTerbuka(true)}>
                         Hapus
                     </Button>
                 </BarAksiMassal>

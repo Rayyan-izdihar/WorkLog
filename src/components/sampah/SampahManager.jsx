@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Folder, RotateCcw, Search, Trash2 } from "lucide-react";
 import BarAksiMassal from "@/components/BarAksiMassal";
+import KontrolPilih from "@/components/KontrolPilih";
+import Nonaktif from "@/components/Nonaktif";
 import Button from "@/components/Button";
 import Checkbox from "@/components/Checkbox";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -13,6 +15,7 @@ import MenuUrutkan from "@/components/MenuUrutkan";
 import StatusBadge from "@/components/StatusBadge";
 import TombolPulihkan from "@/components/sampah/TombolPulihkan";
 import { useToast } from "@/components/layout/ToastProvider";
+import useModePilih from "@/hooks/useModePilih";
 import useUrutan from "@/hooks/useUrutan";
 import { formatTanggal, formatWaktu } from "@/lib/date";
 import { kirimJson } from "@/lib/kirimJson";
@@ -74,8 +77,12 @@ function BagianSampah({ judul, jumlah, pesanKosong, children }) {
     );
 }
 
-// Header kolom pertama: kotak "pilih semua" untuk satu tabel, diikuti judul kolom.
-function HeaderPilihSemua({ terpilih, total, onPilihSemua, children }) {
+// Header kolom pertama. Saat mode pilih, ada kotak "pilih semua" untuk satu tabel.
+function HeaderPilihSemua({ aktif, terpilih, total, onPilihSemua, children }) {
+    if (!aktif) {
+        return <span>{children}</span>;
+    }
+
     return (
         <label className="flex cursor-pointer items-center gap-3">
             <Checkbox
@@ -97,8 +104,6 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
     const { showToast } = useToast();
 
     const [cari, setCari] = useState("");
-    const [idKategoriTerpilih, setIdKategoriTerpilih] = useState([]);
-    const [idTugasTerpilih, setIdTugasTerpilih] = useState([]);
     const [memproses, setMemproses] = useState(false);
     const [hapusTerbuka, setHapusTerbuka] = useState(false);
     const [konfirmasiKosong, setKonfirmasiKosong] = useState(false);
@@ -122,23 +127,20 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
         (tugas) => tugas.judul
     );
 
-    // Hanya item yang sedang tampil (sesuai pencarian) yang dianggap terpilih.
-    const idKategoriDipilih = idKategoriTerpilih.filter((id) => kategoriTampil.some((item) => item.id_kategori === id));
-    const idTugasDipilih = idTugasTerpilih.filter((id) => tugasTampil.some((item) => item.id_tugas === id));
-    const jumlahDipilih = idKategoriDipilih.length + idTugasDipilih.length;
+    // Dua tabel berbagi satu mode pilih, jadi kuncinya diberi awalan agar id tidak bentrok.
+    const kunciKategori = kategoriTampil.map((item) => `kategori-${item.id_kategori}`);
+    const kunciTugas = tugasTampil.map((item) => `tugas-${item.id_tugas}`);
+    const mode = useModePilih([...kunciKategori, ...kunciTugas]);
+
+    const idKategoriDipilih = kategoriTampil
+        .map((item) => item.id_kategori)
+        .filter((id) => mode.terpilih(`kategori-${id}`));
+    const idTugasDipilih = tugasTampil.map((item) => item.id_tugas).filter((id) => mode.terpilih(`tugas-${id}`));
+    const jumlahDipilih = mode.dipilih.length;
 
     // Tugas yang ikut terhapus bersama kategori tidak ada di daftarTugas, tapi tetap ikut dihitung.
     const jumlahTugasIkut = daftarKategori.reduce((total, kategori) => total + kategori.jumlah_tugas, 0);
     const jumlahTugasTotal = daftarTugas.length + jumlahTugasIkut;
-
-    function ubahPilihan(daftarSaatIni, setDaftar, id, nilai) {
-        setDaftar(nilai ? [...daftarSaatIni, id] : daftarSaatIni.filter((item) => item !== id));
-    }
-
-    function kosongkanPilihan() {
-        setIdKategoriTerpilih([]);
-        setIdTugasTerpilih([]);
-    }
 
     // Pesan konfirmasi hapus permanen. Menyebut tugas lain yang ikut hilang karena kategorinya dihapus.
     function buatPesanHapus() {
@@ -188,7 +190,7 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
         }
 
         tutupDialog();
-        kosongkanPilihan();
+        mode.keluar();
         showToast(data.pesan);
         router.refresh();
     }
@@ -205,9 +207,21 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
         }
 
         setKonfirmasiKosong(false);
-        kosongkanPilihan();
+        mode.keluar();
         showToast(data.pesan);
         router.refresh();
+    }
+
+    // Properti baris tabel. Saat mode pilih, klik di mana saja pada baris memilihnya.
+    function propsBaris(kunci, kolom) {
+        const dipilih = mode.terpilih(kunci);
+
+        return {
+            onClick: mode.aktif ? () => mode.pilih(kunci, !dipilih) : undefined,
+            className: `${GAYA_BARIS} ${kolom} first:rounded-t-card last:rounded-b-card ${
+                mode.aktif ? "cursor-pointer" : ""
+            } ${dipilih ? "bg-brand-50" : ""}`,
+        };
     }
 
     if (daftarKategori.length === 0 && daftarTugas.length === 0) {
@@ -243,12 +257,23 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                         />
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
-                        <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
+                    <div className="flex w-full flex-wrap items-center gap-3 sm:ml-auto sm:w-auto">
+                        <KontrolPilih mode={mode} />
 
-                        <Button variant="danger" icon={Trash2} onClick={() => setKonfirmasiKosong(true)}>
-                            Kosongkan sampah
-                        </Button>
+                        <div className="ml-auto flex items-center gap-3">
+                            <MenuUrutkan pilihan={PILIHAN_URUTAN} urutan={urutan} onUbah={ubahUrutan} />
+
+                            <button
+                                type="button"
+                                onClick={() => setKonfirmasiKosong(true)}
+                                aria-label="Kosongkan sampah"
+                                title="Kosongkan sampah"
+                                className="inline-flex h-[2.625rem] min-w-[2.625rem] items-center justify-center gap-1.5 rounded-full border border-line bg-paper text-xs font-semibold text-status-terlambat transition-colors hover:bg-coral-soft sm:px-3.5"
+                            >
+                                <Trash2 className="size-4" />
+                                <span className="hidden sm:inline">Kosongkan sampah</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -260,11 +285,10 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
             >
                 <div className={`${GAYA_HEADER} ${KOLOM_KATEGORI}`}>
                     <HeaderPilihSemua
+                        aktif={mode.aktif}
                         terpilih={idKategoriDipilih.length}
                         total={kategoriTampil.length}
-                        onPilihSemua={(nilai) =>
-                            setIdKategoriTerpilih(nilai ? kategoriTampil.map((item) => item.id_kategori) : [])
-                        }
+                        onPilihSemua={(nilai) => mode.pilihSemua(nilai, kunciKategori)}
                     >
                         Kategori
                     </HeaderPilihSemua>
@@ -275,15 +299,15 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                 </div>
 
                 {kategoriTampil.map((kategori) => (
-                    <div key={kategori.id_kategori} className={`${GAYA_BARIS} ${KOLOM_KATEGORI}`}>
+                    <div key={kategori.id_kategori} {...propsBaris(`kategori-${kategori.id_kategori}`, KOLOM_KATEGORI)}>
                         <div className="col-span-2 flex min-w-0 items-center gap-3 xl:col-span-1">
-                            <Checkbox
-                                checked={idKategoriDipilih.includes(kategori.id_kategori)}
-                                onChange={(nilai) =>
-                                    ubahPilihan(idKategoriDipilih, setIdKategoriTerpilih, kategori.id_kategori, nilai)
-                                }
-                                label={`Pilih kategori ${kategori.nama}`}
-                            />
+                            {mode.aktif && (
+                                <Checkbox
+                                    checked={mode.terpilih(`kategori-${kategori.id_kategori}`)}
+                                    onChange={(nilai) => mode.pilih(`kategori-${kategori.id_kategori}`, nilai)}
+                                    label={`Pilih kategori ${kategori.nama}`}
+                                />
+                            )}
 
                             <span
                                 className="grid size-10 shrink-0 place-items-center rounded-xl text-white"
@@ -292,13 +316,15 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                                 <Folder className="size-5" />
                             </span>
 
-                            <Link
-                                href={`/sampah/kategori/${kategori.id_kategori}`}
-                                title={kategori.nama}
-                                className="truncate font-semibold hover:text-brand-600"
-                            >
-                                {kategori.nama}
-                            </Link>
+                            <Nonaktif aktif={mode.aktif} redup={false} className="flex min-w-0">
+                                <Link
+                                    href={`/sampah/kategori/${kategori.id_kategori}`}
+                                    title={kategori.nama}
+                                    className="truncate font-semibold hover:text-brand-600"
+                                >
+                                    {kategori.nama}
+                                </Link>
+                            </Nonaktif>
                         </div>
 
                         <Sel label="Folder asal">
@@ -319,7 +345,7 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                             <span className="text-sm">{formatWaktu(kategori.dihapus_pada)}</span>
                         </Sel>
 
-                        <div className="col-span-2 flex items-center gap-2 xl:col-span-1 xl:justify-between">
+                        <Nonaktif aktif={mode.aktif} className="col-span-2 flex items-center gap-2 xl:col-span-1 xl:justify-between">
                             <Link
                                 href={`/sampah/kategori/${kategori.id_kategori}`}
                                 className="inline-flex items-center gap-1 rounded-control px-3.5 py-2 text-sm font-semibold text-ink-soft transition-colors hover:bg-mint hover:text-brand-600"
@@ -329,7 +355,7 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                             </Link>
 
                             <TombolPulihkan jenis="kategori" id={kategori.id_kategori} gabung={kategori.bisa_digabung} />
-                        </div>
+                        </Nonaktif>
                     </div>
                 ))}
             </BagianSampah>
@@ -341,9 +367,10 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
             >
                 <div className={`${GAYA_HEADER} ${KOLOM_TUGAS}`}>
                     <HeaderPilihSemua
+                        aktif={mode.aktif}
                         terpilih={idTugasDipilih.length}
                         total={tugasTampil.length}
-                        onPilihSemua={(nilai) => setIdTugasTerpilih(nilai ? tugasTampil.map((item) => item.id_tugas) : [])}
+                        onPilihSemua={(nilai) => mode.pilihSemua(nilai, kunciTugas)}
                     >
                         Tugas
                     </HeaderPilihSemua>
@@ -358,13 +385,15 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                     const letak = formatLetak(tugas.nama_folder, tugas.nama_kategori);
 
                     return (
-                        <div key={tugas.id_tugas} className={`${GAYA_BARIS} ${KOLOM_TUGAS}`}>
+                        <div key={tugas.id_tugas} {...propsBaris(`tugas-${tugas.id_tugas}`, KOLOM_TUGAS)}>
                             <div className="col-span-2 flex min-w-0 items-center gap-3 xl:col-span-1">
-                                <Checkbox
-                                    checked={idTugasDipilih.includes(tugas.id_tugas)}
-                                    onChange={(nilai) => ubahPilihan(idTugasDipilih, setIdTugasTerpilih, tugas.id_tugas, nilai)}
-                                    label={`Pilih tugas ${tugas.judul}`}
-                                />
+                                {mode.aktif && (
+                                    <Checkbox
+                                        checked={mode.terpilih(`tugas-${tugas.id_tugas}`)}
+                                        onChange={(nilai) => mode.pilih(`tugas-${tugas.id_tugas}`, nilai)}
+                                        label={`Pilih tugas ${tugas.judul}`}
+                                    />
+                                )}
 
                                 <p className="truncate font-semibold" title={tugas.judul}>
                                     {tugas.judul}
@@ -396,35 +425,40 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                                 <span className="text-sm">{formatWaktu(tugas.dihapus_pada)}</span>
                             </Sel>
 
-                            <div className="col-span-2 xl:col-span-1 xl:justify-self-end">
+                            <Nonaktif aktif={mode.aktif} className="col-span-2 xl:col-span-1 xl:justify-self-end">
                                 <TombolPulihkan jenis="tugas" id={tugas.id_tugas} />
-                            </div>
+                            </Nonaktif>
                         </div>
                     );
                 })}
             </BagianSampah>
 
-            {jumlahDipilih > 0 && (
+            {mode.aktif && (
                 <BarAksiMassal
-                    teks={[
-                        idKategoriDipilih.length > 0 && `${idKategoriDipilih.length} kategori`,
-                        idTugasDipilih.length > 0 && `${idTugasDipilih.length} tugas`,
-                    ]
-                        .filter(Boolean)
-                        .join(" dan ")
-                        .concat(" dipilih")}
-                    onBatal={kosongkanPilihan}
+                    teks={
+                        jumlahDipilih > 0
+                            ? [
+                                  idKategoriDipilih.length > 0 && `${idKategoriDipilih.length} kategori`,
+                                  idTugasDipilih.length > 0 && `${idTugasDipilih.length} tugas`,
+                              ]
+                                  .filter(Boolean)
+                                  .join(" dan ")
+                                  .concat(" dipilih")
+                            : "Belum ada yang dipilih"
+                    }
+                    onBatal={mode.keluar}
                 >
                     <Button
                         variant="secondary"
                         size="sm"
                         icon={RotateCcw}
+                        disabled={jumlahDipilih === 0}
                         loading={memproses}
                         onClick={() => jalankanAksiMassal("POST", () => {})}
                     >
                         Pulihkan
                     </Button>
-                    <Button variant="danger" size="sm" icon={Trash2} onClick={() => setHapusTerbuka(true)}>
+                    <Button variant="danger" size="sm" disabled={jumlahDipilih === 0} icon={Trash2} onClick={() => setHapusTerbuka(true)}>
                         Hapus permanen
                     </Button>
                 </BarAksiMassal>

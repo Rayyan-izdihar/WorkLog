@@ -47,8 +47,8 @@ function getInfoDeadline(kategori) {
 // Statistik dan info deadline di bawah garis bukan bagian dari tautan.
 // Menu titik tiga diberi relative z-10 agar tetap bisa diklik di atas tautan.
 // letak (opsional): nama folder, ditampilkan kecil di bawah nama. Dipakai saat melihat "Semua kategori".
-// dipilih dan onPilih: kotak centang untuk pemilihan massal.
-export default function KategoriCard({ kategori, letak = null, dipilih = false, onPilih, onEdit, onHapus }) {
+// modePilih: klik di mana saja pada kartu memilihnya, dan menu titik tiga diganti kotak centang.
+export default function KategoriCard({ kategori, letak = null, modePilih = false, dipilih = false, onPilih, onEdit, onHapus }) {
     const infoDeadline = getInfoDeadline(kategori);
     const IkonDeadline = infoDeadline.ikon;
 
@@ -56,15 +56,20 @@ export default function KategoriCard({ kategori, letak = null, dipilih = false, 
     const persen = kategori.total > 0 ? Math.round((selesai / kategori.total) * 100) : 0;
 
     return (
-        <Card className={`flex h-full flex-col gap-4 ${dipilih ? "ring-2 ring-brand-500" : ""}`}>
+        <Card
+            onClick={modePilih ? () => onPilih(!dipilih) : undefined}
+            className={`flex h-full flex-col gap-4 ${modePilih ? "cursor-pointer" : ""} ${dipilih ? "ring-2 ring-brand-500" : ""}`}
+        >
             {/* Area tautan: header + deskripsi. Negatif margin + padding dipakai agar efek hover punya ruang napas. */}
             <div className="relative -m-3 flex flex-col gap-4 rounded-2xl p-3">
-                <Link
-                    href={`/kategori/${kategori.id_kategori}`}
-                    aria-label={`Buka kategori ${kategori.nama}`}
-                    className="absolute inset-0 rounded-2xl"
-                    title={kategori.nama}
-                />
+                {!modePilih && (
+                    <Link
+                        href={`/kategori/${kategori.id_kategori}`}
+                        aria-label={`Buka kategori ${kategori.nama}`}
+                        className="absolute inset-0 rounded-2xl"
+                        title={kategori.nama}
+                    />
+                )}
 
                 {/* Header: ikon, nama, menu titik tiga di kanan atas */}
                 <div className="flex items-center gap-4">
@@ -88,31 +93,29 @@ export default function KategoriCard({ kategori, letak = null, dipilih = false, 
                         )}
                     </div>
 
-                    <Checkbox
-                        checked={dipilih}
-                        onChange={onPilih}
-                        label={`Pilih kategori ${kategori.nama}`}
-                        className="relative z-10"
-                    />
-
-                    <ActionMenu
-                        label={`Menu kategori ${kategori.nama}`}
-                        items={[
-                            { label: "Edit", icon: Pencil, onClick: () => onEdit(kategori) },
-                            { label: "Hapus", icon: Trash2, onClick: () => onHapus(kategori), danger: true },
-                        ]}
-                    />
+                    {modePilih ? (
+                        <span className="grid size-10 shrink-0 place-items-center">
+                            <Checkbox checked={dipilih} onChange={onPilih} label={`Pilih kategori ${kategori.nama}`} />
+                        </span>
+                    ) : (
+                        <ActionMenu
+                            label={`Menu kategori ${kategori.nama}`}
+                            items={[
+                                { label: "Edit", icon: Pencil, onClick: () => onEdit(kategori) },
+                                { label: "Hapus", icon: Trash2, onClick: () => onHapus(kategori), danger: true },
+                            ]}
+                        />
+                    )}
                 </div>
 
+                {/* Deskripsi: teks biasa, maksimal 2 baris lalu "..." */}
+                <p
+                    className={`line-clamp-2 text-sm ${kategori.deskripsi ? "text-ink-soft" : "text-ink-soft/70 italic"}`}
+                    title={kategori.deskripsi || undefined}
+                >
+                    {kategori.deskripsi || "Tanpa deskripsi"}
+                </p>
             </div>
-
-            {/* Deskripsi: teks biasa, maksimal 2 baris lalu "..." */}
-            <p
-                className={`line-clamp-2 text-sm ${kategori.deskripsi ? "text-ink-soft" : "text-ink-soft/70 italic"}`}
-                title={kategori.deskripsi || undefined}
-            >
-                {kategori.deskripsi || "Tanpa deskripsi"}
-            </p>
 
             <hr className="mt-auto border-line" />
 
