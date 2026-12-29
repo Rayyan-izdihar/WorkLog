@@ -36,18 +36,13 @@ export function GrafikBatang({ data, warnaTeks, onPilih }) {
     const gayaTeks = { fontSize: 12, fill: warnaTeks };
 
     const tanganiKlikChart = (state) => {
-        if (!state) return;
+        if (state?.activeTooltipIndex == null) return;
 
-        // Kompatibel lintas versi Recharts: cari index dari activeTooltipIndex / activeIndex / activeLabel
-        const rawIndex =
-            typeof state.activeTooltipIndex === "number"
-                ? state.activeTooltipIndex
-                : typeof state.activeIndex === "number"
-                  ? state.activeIndex
-                  : data.findIndex((item) => item.label === state.activeLabel);
+        const indeks = Number(state.activeTooltipIndex);
 
-        if (rawIndex >= 0 && rawIndex < data.length) {
-            onPilih(rawIndex);
+        // kolom dengan 0 tugas tidak membuka panel
+        if (data[indeks]?.jumlah > 0) {
+            onPilih(indeks);
         }
     };
 
@@ -59,10 +54,9 @@ export function GrafikBatang({ data, warnaTeks, onPilih }) {
                     margin={{ top: 20, right: 0, bottom: 0, left: 0 }}
                     style={{ outline: "none" }}
                     onClick={tanganiKlikChart}
-                    className="cursor-pointer"
                 >
                     <XAxis dataKey="label" tick={gayaTeks} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-                    <Tooltip contentStyle={GAYA_TOOLTIP} cursor={{ fill: warnaTeks, fillOpacity: 0.08 }} />
+                    <Tooltip contentStyle={GAYA_TOOLTIP} cursor={{ fill: warnaTeks, fillOpacity: 0.08, stroke: "none" }} />
                     <Bar
                         dataKey="jumlah"
                         name="Tugas"

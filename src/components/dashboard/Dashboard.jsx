@@ -24,7 +24,7 @@ function Kotak({ judul, keterangan, aksi, onAksi, className = "bg-paper", childr
                 <button
                     type="button"
                     onClick={onAksi}
-                    className="group mt-auto flex items-center gap-1.5 self-start pt-4 text-sm font-semibold"
+                    className="group mt-auto flex items-center gap-1.5 cursor-pointer self-start pt-4 text-sm font-semibold"
                 >
                     {aksi}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -120,7 +120,7 @@ export default function Dashboard({ data }) {
     }
 
     return (
-        <div className="grid gap-4 lg:grid-cols-6 lg:gap-5">
+        <div className="grid gap-5 lg:grid-cols-6 lg:gap-6">
             <section className="min-w-0 rounded-card bg-brand-900 p-5 text-white shadow-card sm:p-7 lg:col-span-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm font-medium text-brand-200">Saran pengerjaan</p>
@@ -219,29 +219,7 @@ export default function Dashboard({ data }) {
                 )}
             </Kotak>
 
-            <Kotak
-                judul="Tugas selesai per minggu"
-                keterangan={`Minggu lalu ${pekanLalu} tugas. ${perbandingan}`}
-                className="bg-paper lg:col-span-4"
-            >
-                <div className="mt-3">
-                    <GrafikBatang data={dataMinggu} warnaTeks="var(--color-ink-soft)" onPilih={bukaMinggu} />
-                </div>
-                <p className="mt-2 text-xs text-ink-soft">Kuning: minggu ini. Klik batang untuk melihat tugasnya.</p>
-            </Kotak>
-
-            <Kotak
-                judul="Deadline 7 hari ke depan"
-                keterangan={puncak.jumlah ? `Paling padat ${puncak.hari}.` : "Belum ada deadline."}
-                className="bg-brand-600 text-white lg:col-span-3"
-            >
-                <div className="mt-3">
-                    <GrafikBatang data={dataHari} warnaTeks="var(--color-brand-100)" onPilih={bukaHari} />
-                </div>
-                <p className="mt-2 text-xs text-brand-100">Klik batang untuk melihat tugasnya.</p>
-            </Kotak>
-
-            <section className="min-w-0 rounded-card bg-paper p-4 shadow-card sm:p-6 lg:col-span-3">
+            <section className="min-w-0 rounded-card bg-paper p-4 shadow-card sm:p-6 lg:col-span-4">
                 <h2 className="font-semibold">Sisa tugas menurut prioritas dan level</h2>
                 <p className="text-sm text-ink-soft">Baris: prioritas. Kolom: level. Klik angka untuk melihat tugasnya.</p>
 
@@ -270,7 +248,7 @@ export default function Dashboard({ data }) {
                                         disabled={daftar.length === 0}
                                         onClick={() => bukaSel(prioritas, level, daftar)}
                                         aria-label={`Prioritas ${prioritas}, ${level ?? "tanpa level"}: ${daftar.length} tugas`}
-                                        className={`rounded-xl py-3 font-semibold hover:ring-2 hover:ring-brand-500 disabled:bg-mist disabled:text-ink-soft/50 disabled:ring-0 ${
+                                        className={`rounded-xl py-4 font-semibold hover:ring-2 hover:ring-brand-500 disabled:bg-mist disabled:text-ink-soft/50 disabled:ring-0 ${
                                             daftar.length ? WARNA_PETA[bobot] : ""
                                         }`}
                                     >
@@ -282,6 +260,28 @@ export default function Dashboard({ data }) {
                     ))}
                 </div>
             </section>
+
+            <Kotak
+                judul="Deadline 7 hari ke depan"
+                keterangan={puncak.jumlah ? `Paling padat ${puncak.hari}.` : "Belum ada deadline."}
+                className="bg-brand-600 text-white lg:col-span-3"
+            >
+                <div className="mt-3">
+                    <GrafikBatang data={dataHari} warnaTeks="var(--color-brand-100)" onPilih={bukaHari} />
+                </div>
+                <p className="mt-2 text-xs text-brand-100">Klik kolom untuk melihat tugasnya.</p>
+            </Kotak>
+
+            <Kotak
+                judul="Tugas selesai per minggu"
+                keterangan={`Minggu lalu ${pekanLalu} tugas. ${perbandingan}`}
+                className="bg-paper lg:col-span-3"
+            >
+                <div className="mt-3">
+                    <GrafikBatang data={dataMinggu} warnaTeks="var(--color-ink-soft)" onPilih={bukaMinggu} />
+                </div>
+                <p className="mt-2 text-xs text-ink-soft">Kuning: minggu ini. Klik kolom untuk melihat tugasnya.</p>
+            </Kotak>
 
             <section className="min-w-0 rounded-card bg-paper p-5 shadow-card sm:p-6 lg:col-span-6">
                 <h2 className="text-lg font-semibold">Progres tiap folder</h2>
