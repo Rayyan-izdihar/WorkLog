@@ -1,13 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { CircleAlert, CircleCheck, TriangleAlert, X } from "lucide-react";
 
 // Notifikasi singkat (toast) untuk umpan balik setiap aksi.
 // Cara pakai di komponen client mana pun di dalam layout user:
 //     const { showToast } = useToast();
 //     showToast("Kategori berhasil dibuat");            // sukses
 //     showToast("Gagal menyimpan", "error");            // gagal
+//     showToast("Perubahan tidak disimpan", "warning"); // peringatan
 
 const ToastContext = createContext(null);
 const DURATION = 4000; // lama notifikasi tampil (milidetik)
@@ -57,11 +58,15 @@ export function ToastProvider({ children }) {
                         } ${
                             toast.type === "error"
                                 ? "bg-coral-soft text-status-terlambat ring-coral/30"
-                                : "bg-brand-50 text-brand-700 ring-brand-200"
+                                : toast.type === "warning"
+                                  ? "bg-sun-soft text-ink ring-sun/50"
+                                  : "bg-brand-50 text-brand-700 ring-brand-200"
                         }`}
                     >
                         {toast.type === "error" ? (
                             <CircleAlert className="mt-0.5 size-5 shrink-0" />
+                        ) : toast.type === "warning" ? (
+                            <TriangleAlert className="mt-0.5 size-5 shrink-0" />
                         ) : (
                             <CircleCheck className="mt-0.5 size-5 shrink-0" />
                         )}

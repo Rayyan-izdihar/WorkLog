@@ -4,6 +4,7 @@ import { useState } from "react";
 import Button from "@/components/Button";
 import KolomIsian from "@/components/KolomIsian";
 import KotakPesan from "@/components/KotakPesan";
+import { hariIni } from "@/lib/date";
 import { kirimJson } from "@/lib/kirimJson";
 import { DAFTAR_LEVEL, DAFTAR_PRIORITAS, PRIORITAS_BAWAAN } from "@/lib/daftarPilihan";
 
@@ -11,18 +12,14 @@ const PILIHAN_LEVEL = [{ nilai: "", label: "Tanpa level" }, ...DAFTAR_LEVEL.map(
 
 const PILIHAN_PRIORITAS = DAFTAR_PRIORITAS.map((nilai) => ({ nilai, label: nilai }));
 
-// Formulir tambah dan edit tugas.
-// tugas: data tugas saat edit, atau null saat tambah.
-// idKategori: kategori tujuan saat tambah. Memindahkan tugas dilakukan lewat mode pilih, bukan di sini.
-// onSaved(pesan): dipanggil setelah berhasil disimpan.
-export default function FormTugas({ tugas, idKategori, onSaved, onCancel }) {
-    const isEdit = Boolean(tugas);
-
-    const [judul, setJudul] = useState(tugas?.judul ?? "");
-    const [deskripsi, setDeskripsi] = useState(tugas?.deskripsi ?? "");
-    const [prioritas, setPrioritas] = useState(tugas?.prioritas ?? PRIORITAS_BAWAAN);
-    const [level, setLevel] = useState(tugas?.level ?? "");
-    const [deadline, setDeadline] = useState(tugas?.deadline ?? "");
+// Formulir tambah tugas. Mengedit dilakukan langsung di halaman detail tugas.
+// idKategori: kategori tujuan. onSaved(pesan): dipanggil setelah berhasil disimpan.
+export default function FormTugas({ idKategori, onSaved, onCancel }) {
+    const [judul, setJudul] = useState("");
+    const [deskripsi, setDeskripsi] = useState("");
+    const [prioritas, setPrioritas] = useState(PRIORITAS_BAWAAN);
+    const [level, setLevel] = useState("");
+    const [deadline, setDeadline] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -31,12 +28,10 @@ export default function FormTugas({ tugas, idKategori, onSaved, onCancel }) {
         setError("");
         setLoading(true);
 
-        const url = isEdit ? `/api/tugas/${tugas.id_tugas}` : "/api/tugas";
-        const { ok, data } = await kirimJson(url, isEdit ? "PATCH" : "POST", {
+        const { ok, data } = await kirimJson("/api/tugas", "POST", {
             judul,
             deskripsi,
-            // Saat edit, kategori tidak diubah.
-            ...(isEdit ? {} : { id_kategori: String(idKategori) }),
+            id_kategori: String(idKategori),
             prioritas,
             level,
             deadline,
@@ -80,6 +75,7 @@ export default function FormTugas({ tugas, idKategori, onSaved, onCancel }) {
                 label="Deadline"
                 nama="deadline"
                 jenis="date"
+                min={hariIni()}
                 nilai={deadline}
                 saatBerubah={setDeadline}
             />
@@ -108,7 +104,7 @@ export default function FormTugas({ tugas, idKategori, onSaved, onCancel }) {
                     Batal
                 </Button>
                 <Button type="submit" loading={loading}>
-                    {isEdit ? "Simpan perubahan" : "Tambah tugas"}
+                    Tambah tugas
                 </Button>
             </div>
         </form>

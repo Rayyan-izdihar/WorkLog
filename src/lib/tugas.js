@@ -24,16 +24,6 @@ export const skemaTugas = z.object({
         .refine(isTanggalValid, "Tanggal deadline tidak valid"),
 });
 
-// Memeriksa apakah tugas AKTIF ini milik pengguna tersebut.
-export async function isTugasMilik(idPengguna, idTugas) {
-    const hasil = await query(
-        "SELECT 1 FROM tugas WHERE id_tugas = $1 AND id_pengguna = $2 AND dihapus_pada IS NULL",
-        [idTugas, idPengguna]
-    );
-
-    return hasil.rowCount > 0;
-}
-
 // Memindahkan tugas aktif ke sampah. dihapus_bersama_kategori tetap FALSE, karena tugas ini
 // dihapus sendiri, bukan karena kategorinya. Hasil: jumlah tugas yang dipindahkan.
 export async function hapusTugasKeSampah(idPengguna, daftarId) {

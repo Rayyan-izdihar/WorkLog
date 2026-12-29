@@ -1,5 +1,6 @@
 "use client";
 
+import { lanjutkanNavigasi } from "@/hooks/usePenjagaPerubahan";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, LogOut } from "lucide-react";
@@ -54,7 +55,7 @@ export default function UserMenu({ name, email }) {
                     <button
                         type="button"
                         role="menuitem"
-                        onClick={handleLogout}
+                        onClick={() => lanjutkanNavigasi(handleLogout)}
                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-status-terlambat hover:bg-coral-soft"
                     >
                         <LogOut className="size-4" />

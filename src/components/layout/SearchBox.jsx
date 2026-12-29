@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Folders, ListChecks, LoaderCircle, Search, X } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import useClickOutside from "@/hooks/useClickOutside";
+import { lanjutkanNavigasi } from "@/hooks/usePenjagaPerubahan";
 import { formatLetak } from "@/lib/letak";
 
 const HASIL_KOSONG = { folder: [], kategori: [], tugas: [] };
@@ -123,7 +124,7 @@ export default function SearchBox() {
     const indeksSorot = Math.min(sorot, daftar.length - 1);
 
     function buka(item) {
-        router.push(item.href);
+        lanjutkanNavigasi(() => router.push(item.href));
         setKata("");
         setHasil(HASIL_KOSONG);
         tutup();

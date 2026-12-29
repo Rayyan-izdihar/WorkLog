@@ -15,6 +15,11 @@ export function formatWaktu(teksWaktu) {
     return `${formatTanggal(tanggal)}, ${jam}`;
 }
 
+// Tanggal hari ini (WITA) dalam bentuk "2026-12-25". Aman dipakai di browser maupun server.
+export function hariIni() {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Makassar" }).format(new Date());
+}
+
 // Mengubah sisa hari menjadi teks dan "nada" warnanya.
 // nada: "terlambat" (merah), "segera" (kuning, hari ini atau besok), "aman" (masih lama).
 export function getInfoSisaHari(sisaHari) {

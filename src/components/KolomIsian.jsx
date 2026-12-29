@@ -16,6 +16,7 @@ export default function KolomIsian({
     multiline = false,
     pilihan,
     maxLength,
+    min,
     autoFocus = false,
 }) {
     const [terlihat, setTerlihat] = useState(false);
@@ -68,6 +69,7 @@ export default function KolomIsian({
                     <input
                         {...propsBersama}
                         type={jenisSebenarnya}
+                        min={min}
                         placeholder={placeholder}
                         maxLength={maxLength}
                         autoComplete={autoComplete}

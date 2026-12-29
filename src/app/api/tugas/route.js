@@ -1,5 +1,6 @@
 import { query } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
+import { hariIni } from "@/lib/date";
 import { isKategoriMilik } from "@/lib/kategori";
 import { skemaTugas } from "@/lib/tugas";
 import { bacaBodyJson, galat } from "@/lib/respons";
@@ -28,6 +29,10 @@ export async function POST(request) {
     }
 
     const { judul, deskripsi, id_kategori, prioritas, level, deadline } = hasil.data;
+
+    if (deadline < hariIni()) {
+        return galat("Deadline tidak boleh sebelum hari ini", 400);
+    }
 
     try {
         // Tugas hanya boleh dimasukkan ke kategori aktif milik pengguna sendiri.

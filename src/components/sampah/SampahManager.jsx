@@ -268,7 +268,7 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
                                 onClick={() => setKonfirmasiKosong(true)}
                                 aria-label="Kosongkan sampah"
                                 title="Kosongkan sampah"
-                                className="inline-flex h-[2.625rem] min-w-[2.625rem] items-center justify-center gap-1.5 rounded-full border border-line bg-paper text-xs font-semibold text-status-terlambat transition-colors hover:bg-coral-soft sm:px-3.5"
+                                className="inline-flex h-[2.625rem] min-w-[2.625rem] items-center justify-center gap-1.5 rounded-full border border-line bg-status-terlambat text-xs font-semibold text-white transition-colors hover:opacity-85 sm:px-3.5"
                             >
                                 <Trash2 className="size-4" />
                                 <span className="hidden sm:inline">Kosongkan sampah</span>

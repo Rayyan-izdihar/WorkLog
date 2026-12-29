@@ -5,7 +5,7 @@ import { parseId } from "@/lib/respons";
 import TugasDetail from "@/components/tugas/TugasDetail";
 
 // Detail satu tugas.
-export default async function DetailTugasPage({ params }) {
+export default async function DetailTugasPage({ params, searchParams }) {
     const pengguna = await wajibLogin("user");
 
     const id = parseId((await params).id);
@@ -38,5 +38,23 @@ export default async function DetailTugasPage({ params }) {
         notFound();
     }
 
-    return <TugasDetail tugas={tugas} />;
+    // Pilihan folder dan kategori untuk mode edit.
+    const [hasilFolder, hasilKategori] = await Promise.all([
+        query("SELECT id_folder, nama FROM folder WHERE id_pengguna = $1 ORDER BY nama", [pengguna.id_pengguna]),
+        query(
+            "SELECT id_kategori, nama, id_folder FROM kategori WHERE id_pengguna = $1 AND dihapus_pada IS NULL ORDER BY nama",
+            [pengguna.id_pengguna]
+        ),
+    ]);
+
+    // key: tugas lain selalu mulai dengan keadaan baru.
+    return (
+        <TugasDetail
+            key={tugas.id_tugas}
+            tugas={tugas}
+            daftarFolder={hasilFolder.rows}
+            daftarKategori={hasilKategori.rows}
+            mulaiEdit={(await searchParams).edit === "1"}
+        />
+    );
 }

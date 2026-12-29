@@ -52,7 +52,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
     const { showToast } = useToast();
 
     // null = pop-up tertutup, "new" = tambah tugas, objek tugas = edit tugas
-    const [formTarget, setFormTarget] = useState(null);
+    const [formOpen, setFormOpen] = useState(false);
     const [tugasDihapus, setTugasDihapus] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [filterStatus, setFilterStatus] = useState("Semua");
@@ -64,7 +64,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
     const [urutan, ubahUrutan] = useUrutan("tugas", BAWAAN_URUTAN, KUNCI_URUTAN);
 
     function handleSaved(pesan) {
-        setFormTarget(null);
+        setFormOpen(false);
         showToast(pesan);
         router.refresh();
     }
@@ -118,7 +118,6 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
         router.refresh();
     }
 
-    const isEditing = formTarget !== null && formTarget !== "new";
 
     return (
         <div className="space-y-6">
@@ -145,7 +144,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
                     <p className="mt-1 line-clamp-2 text-ink-soft">{kategori.deskripsi || "Tanpa deskripsi"}</p>
                 </div>
 
-                <Button icon={Plus} onClick={() => setFormTarget("new")}>
+                <Button icon={Plus} onClick={() => setFormOpen(true)}>
                     Tambah tugas
                 </Button>
             </Card>
@@ -156,7 +155,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
                     title="Belum ada tugas di kategori ini"
                     description="Catat tugas pertamamu beserta deadline-nya, supaya tidak ada yang terlewat."
                 >
-                    <Button icon={Plus} onClick={() => setFormTarget("new")}>
+                    <Button icon={Plus} onClick={() => setFormOpen(true)}>
                         Tambah tugas pertama
                     </Button>
                 </EmptyState>
@@ -200,7 +199,7 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
                         <TugasTabel
                             daftarTugas={tugasTampil}
                             mode={mode}
-                            onEdit={setFormTarget}
+                            onEdit={(tugas) => router.push(`/tugas/${tugas.id_tugas}?edit=1`)}
                             onHapus={setTugasDihapus}
                         />
                     )}
@@ -221,18 +220,9 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
                 </BarAksiMassal>
             )}
 
-            <Modal
-                open={formTarget !== null}
-                onClose={() => setFormTarget(null)}
-                title={isEditing ? "Edit tugas" : "Tambah tugas"}
-            >
-                {formTarget !== null && (
-                    <FormTugas
-                        tugas={isEditing ? formTarget : null}
-                        idKategori={kategori.id_kategori}
-                        onSaved={handleSaved}
-                        onCancel={() => setFormTarget(null)}
-                    />
+            <Modal open={formOpen} onClose={() => setFormOpen(false)} title="Tambah tugas">
+                {formOpen && (
+                    <FormTugas idKategori={kategori.id_kategori} onSaved={handleSaved} onCancel={() => setFormOpen(false)} />
                 )}
             </Modal>
 
@@ -278,4 +268,4 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
             />
         </div>
     );
-}
+}
