@@ -47,7 +47,7 @@ export function GrafikBatang({ data, warnaTeks, onPilih }) {
     };
 
     return (
-        <div className="h-48 w-full [&_.recharts-surface]:cursor-pointer [&_.recharts-surface]:outline-none [&_.recharts-wrapper]:outline-none [&_*:focus]:outline-none">
+        <div className="h-full w-full [&_.recharts-surface]:cursor-pointer [&_.recharts-surface]:outline-none [&_.recharts-wrapper]:outline-none [&_*:focus]:outline-none">
             <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                     data={data}

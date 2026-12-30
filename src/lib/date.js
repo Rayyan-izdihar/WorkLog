@@ -37,3 +37,24 @@ export function getInfoSisaHari(sisaHari) {
 
     return { teks: `${sisaHari} hari lagi`, nada: "aman" };
 }
+
+// Tanggal "2026-12-25" digeser sekian hari.
+export function geserTanggal(isoDate, jumlahHari) {
+    const hasil = new Date(`${isoDate}T00:00:00Z`);
+    hasil.setUTCDate(hasil.getUTCDate() + jumlahHari);
+
+    return hasil.toISOString().slice(0, 10);
+}
+
+// Bulan "2026-12" digeser sekian bulan.
+export function geserBulan(bulan, jumlahBulan) {
+    const hasil = new Date(`${bulan}-01T00:00:00Z`);
+    hasil.setUTCMonth(hasil.getUTCMonth() + jumlahBulan);
+
+    return hasil.toISOString().slice(0, 7);
+}
+
+// Format tanggal bebas dalam Bahasa Indonesia, misalnya { month: "long", year: "numeric" }.
+export function formatKalender(isoDate, opsi) {
+    return new Intl.DateTimeFormat("id-ID", { ...opsi, timeZone: "UTC" }).format(new Date(`${isoDate}T00:00:00Z`));
+}

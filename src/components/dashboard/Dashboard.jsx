@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Folder } from "lucide-react";
+import { ArrowRight, ChartColumn, ChartPie, CircleCheck, Folder, FolderKanban, LayoutGrid, Lightbulb, TriangleAlert } from "lucide-react";
 import { DonatStatus, GrafikBatang } from "@/components/dashboard/Grafik";
+import Kalender from "@/components/dashboard/Kalender";
 import PanelDetail from "@/components/dashboard/PanelDetail";
 import { DAFTAR_LEVEL, DAFTAR_PRIORITAS } from "@/lib/daftarPilihan";
 
@@ -12,11 +13,33 @@ const WARNA_PETA = ["bg-mist", "bg-brand-50", "bg-brand-100", "bg-coral-soft", "
 const BOBOT_PRIORITAS = { Tinggi: 3, Normal: 1, Rendah: 0 };
 const BOBOT_LEVEL = { Mudah: 0, Sedang: 1, Sulit: 2 };
 
+// Kelompok kartu dengan judul, supaya kegunaannya langsung terbaca.
+function Bagian({ judul, keterangan, children }) {
+    return (
+        <section>
+            <div className="mb-4 px-1">
+                <h2 className="text-xl font-semibold">{judul}</h2>
+                <p className="text-sm text-ink-soft">{keterangan}</p>
+            </div>
+            <div className="grid gap-5 lg:grid-cols-6 lg:gap-6">{children}</div>
+        </section>
+    );
+}
+
+function JudulKartu({ ikon: Ikon, children }) {
+    return (
+        <h3 className="flex items-center gap-2 text-lg font-semibold">
+            <Ikon className="size-5 shrink-0" aria-hidden="true" />
+            {children}
+        </h3>
+    );
+}
+
 // Kotak dashboard: judul, penjelasan singkat, isi, dan tombol rincian di bawah.
-function Kotak({ judul, keterangan, aksi, onAksi, className = "bg-paper", children }) {
+function Kotak({ ikon, judul, keterangan, aksi, onAksi, className = "bg-paper", children }) {
     return (
         <section className={`flex min-w-0 flex-col rounded-card p-5 shadow-card sm:p-6 ${className}`}>
-            <h2 className="text-lg font-semibold">{judul}</h2>
+            <JudulKartu ikon={ikon}>{judul}</JudulKartu>
             <p className="text-sm opacity-80">{keterangan}</p>
             {children}
 
@@ -37,9 +60,12 @@ function Kotak({ judul, keterangan, aksi, onAksi, className = "bg-paper", childr
 export default function Dashboard({ data }) {
     const [folderDipilih, setFolderDipilih] = useState("semua");
     const [panel, setPanel] = useState(null);
-    const { belumSelesai, folder, mingguan, beban } = data;
+    const { belumSelesai, folder, mingguan } = data;
 
-    const terlambat = belumSelesai.filter((tugas) => tugas.sisa_hari < 0);
+    // Yang paling lama terlambat di urutan pertama.
+    const terlambat = belumSelesai
+        .filter((tugas) => tugas.sisa_hari < 0)
+        .sort((a, b) => a.sisa_hari - b.sisa_hari);
     const hariIni = belumSelesai.filter((tugas) => tugas.sisa_hari === 0);
 
     const antrean = belumSelesai.filter(
@@ -64,16 +90,10 @@ export default function Dashboard({ data }) {
         perbandingan = `${Math.abs(selisih)} lebih ${selisih > 0 ? "banyak" : "sedikit"} dari minggu sebelumnya.`;
     }
 
-    const puncak = beban.reduce((a, b) => (b.jumlah > a.jumlah ? b : a));
     const dataMinggu = mingguan.map((item, i) => ({
         label: item.label,
         jumlah: item.jumlah,
         fill: i === 7 ? "var(--color-sun)" : "var(--color-brand-600)",
-    }));
-    const dataHari = beban.map((item) => ({
-        label: item.label,
-        jumlah: item.jumlah,
-        fill: puncak.jumlah > 0 && item === puncak ? "var(--color-sun)" : "var(--color-brand-200)",
     }));
     const kolomLevel = [...DAFTAR_LEVEL, null]; // null = tanpa level
 
@@ -99,17 +119,6 @@ export default function Dashboard({ data }) {
         });
     }
 
-    function bukaHari(indeks) {
-        const hari = beban[indeks];
-
-        setPanel({
-            judul: hari.hari,
-            ringkasan: `${hari.jumlah} tugas berdeadline pada tanggal ini.`,
-            saran: hari.jumlah > 1 ? "Mulai sebagian lebih awal supaya tidak menumpuk." : null,
-            tugas: belumSelesai.filter((tugas) => tugas.sisa_hari === hari.sisaHari),
-        });
-    }
-
     function bukaSel(prioritas, level, daftar) {
         setPanel({
             judul: `Prioritas ${prioritas} · ${level ?? "Tanpa level"}`,
@@ -120,198 +129,226 @@ export default function Dashboard({ data }) {
     }
 
     return (
-        <div className="grid gap-5 lg:grid-cols-6 lg:gap-6">
-            <section className="min-w-0 rounded-card bg-brand-900 p-5 text-white shadow-card sm:p-7 lg:col-span-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm font-medium text-brand-200">Saran pengerjaan</p>
+        <div className="space-y-10 pb-4">
+            <Bagian judul="Kerjakan sekarang" keterangan="Tugas yang sebaiknya didahulukan.">
+                <section className="min-w-0 rounded-card bg-brand-900 p-5 text-white shadow-card sm:p-7 lg:col-span-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="flex items-center gap-2 text-sm font-medium text-brand-200">
+                            <Lightbulb className="size-4" aria-hidden="true" />
+                            Saran pengerjaan
+                        </p>
 
-                    <label className="flex max-w-full items-center gap-2 rounded-full bg-sun-soft py-1.5 pr-2 pl-4 text-sm font-semibold text-brand-900">
-                        <Folder className="size-4 shrink-0" />
-                        <select
-                            value={folderDipilih}
-                            onChange={(e) => setFolderDipilih(e.target.value)}
-                            aria-label="Pilih folder"
-                            className="min-w-0 cursor-pointer bg-sun-soft py-0.5 font-semibold focus:outline-none focus:ring-0"
-                        >
-                            <option value="semua">Semua folder</option>
-                            {folder.map((item) => (
-                                <option key={item.kunci} value={String(item.kunci)}>
-                                    {item.nama}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                </div>
+                        <label className="flex max-w-full items-center gap-2 rounded-full bg-sun-soft py-1.5 pr-2 pl-4 text-sm font-semibold text-brand-900">
+                            <Folder className="size-4 shrink-0" />
+                            <select
+                                value={folderDipilih}
+                                onChange={(e) => setFolderDipilih(e.target.value)}
+                                aria-label="Pilih folder"
+                                className="min-w-0 cursor-pointer bg-sun-soft py-0.5 font-semibold focus:outline-none focus:ring-0"
+                            >
+                                <option value="semua">Semua folder</option>
+                                {folder.map((item) => (
+                                    <option key={item.kunci} value={String(item.kunci)}>
+                                        {item.nama}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
 
-                <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">{judulFokus}</h2>
-                {hariIni.length > 0 && <p className="text-brand-100">{hariIni.length} tugas berdeadline hari ini.</p>}
+                    <h3 className="mt-3 text-2xl font-semibold sm:text-3xl">{judulFokus}</h3>
+                    {hariIni.length > 0 && <p className="text-brand-100">{hariIni.length} tugas berdeadline hari ini.</p>}
 
-                {utama ? (
-                    <>
-                        <p className="mt-5 mb-2 text-sm text-brand-100">Kerjakan ini dulu</p>
+                    {utama ? (
+                        <>
+                            <p className="mt-5 mb-2 text-sm text-brand-100">Kerjakan ini dulu</p>
 
-                        <Link
-                            href={`/tugas/${utama.id_tugas}`}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper p-4 text-ink"
-                        >
-                            <span className="min-w-0 flex-1 basis-48">
-                                <span className="block truncate text-lg font-semibold">{utama.judul}</span>
-                                <span className="block truncate text-xs text-ink-soft">{utama.letak}</span>
-                                <span className="mt-1 block text-xs font-semibold text-status-terlambat">{utama.alasan}</span>
-                            </span>
-                            <span className="rounded-full bg-sun px-4 py-2 text-sm font-semibold">Kerjakan</span>
-                        </Link>
+                            <Link
+                                href={`/tugas/${utama.id_tugas}`}
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper p-4 text-ink"
+                            >
+                                <span className="min-w-0 flex-1 basis-48">
+                                    <span className="block truncate text-lg font-semibold">{utama.judul}</span>
+                                    <span className="block truncate text-xs text-ink-soft">{utama.letak}</span>
+                                    <span className="mt-1 block text-xs font-semibold text-status-terlambat">{utama.alasan}</span>
+                                </span>
+                                <span className="rounded-full bg-sun px-4 py-2 text-sm font-semibold">Kerjakan</span>
+                            </Link>
 
-                        <ol className="mt-3 space-y-1">
-                            {berikutnya.slice(0, 4).map((tugas, indeks) => (
+                            <ol className="mt-3 space-y-1">
+                                {berikutnya.slice(0, 4).map((tugas, indeks) => (
+                                    <li key={tugas.id_tugas}>
+                                        <Link
+                                            href={`/tugas/${tugas.id_tugas}`}
+                                            className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm hover:bg-white/10"
+                                        >
+                                            <span className="w-4 font-semibold text-brand-200">{indeks + 2}</span>
+                                            <span className="min-w-0 flex-1 truncate">{tugas.judul}</span>
+                                            <span className="hidden shrink-0 text-xs text-brand-100 sm:block">{tugas.alasan}</span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ol>
+                        </>
+                    ) : (
+                        <p className="py-6 text-center text-brand-100 font-medium">Tidak ada tugas tersisa di folder ini.</p>
+                    )}
+                </section>
+
+                <Kotak
+                    ikon={TriangleAlert}
+                    judul="Terlambat"
+                    keterangan="Belum selesai dan sudah lewat deadline."
+                    aksi="Lihat daftarnya"
+                    onAksi={bukaTerlambat}
+                    className="bg-coral-soft lg:col-span-2"
+                >
+                    <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
+                        <p className="text-6xl leading-none font-bold text-status-terlambat">{terlambat.length}</p>
+                        {terlambat.length > 0 && <p className="text-sm">Paling lama {-terlambat[0].sisa_hari} hari</p>}
+                    </div>
+
+                    {terlambat.length > 0 ? (
+                        <ul className="mt-5 space-y-3">
+                            {terlambat.slice(0, 3).map((tugas) => (
                                 <li key={tugas.id_tugas}>
                                     <Link
                                         href={`/tugas/${tugas.id_tugas}`}
-                                        className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm hover:bg-white/10"
+                                        className="flex items-center gap-3 rounded-2xl bg-paper p-3 hover:bg-mist"
                                     >
-                                        <span className="w-4 font-semibold text-brand-200">{indeks + 2}</span>
-                                        <span className="min-w-0 flex-1 truncate">{tugas.judul}</span>
-                                        <span className="hidden shrink-0 text-xs text-brand-100 sm:block">{tugas.alasan}</span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-sm font-semibold">{tugas.judul}</span>
+                                            <span className="block truncate text-xs text-ink-soft">{tugas.letak}</span>
+                                        </span>
+                                        <span className="shrink-0 text-xs font-semibold text-status-terlambat">
+                                            {-tugas.sisa_hari} hari
+                                        </span>
                                     </Link>
                                 </li>
                             ))}
-                        </ol>
-                    </>
-                ) : (
-                    <p className="mt-5 text-brand-100">Tidak ada tugas tersisa di folder ini.</p>
-                )}
-            </section>
+                        </ul>
+                    ) : (
+                        <p className="m-auto flex flex-col items-center gap-2 py-6 text-center text-sm font-medium">
+                            <CircleCheck className="size-10 text-brand-600" aria-hidden="true" />
+                            Tidak ada tugas yang terlambat.
+                        </p>
+                    )}
+                </Kotak>
+            </Bagian>
 
-            <section className="flex min-w-0 flex-col items-center justify-center rounded-card bg-sun p-6 text-center text-brand-900 shadow-card lg:col-span-2">
-                <h2 className="text-lg font-semibold">Progres semua tugas</h2>
-                <DonatStatus data={data.status} persenSelesai={data.persenSelesai} />
+            <Bagian judul="Jadwal deadline" keterangan="Lihat kapan setiap tugas jatuh tempo.">
+                <Kalender tugas={data.kalender} hariIni={data.hariIni} />
+            </Bagian>
 
-                <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
-                    {data.status.map((item) => (
-                        <li key={item.nama} className="flex items-center gap-1.5">
-                            <span
-                                className={`size-2.5 rounded-full ${
-                                    { Belum: "bg-status-belum", Proses: "bg-coral", Selesai: "bg-brand-900" }[item.nama]
-                                }`}
-                            />
-                            {item.nama} <b>{item.jumlah}</b>
-                        </li>
-                    ))}
-                </ul>
+            <Bagian judul="Sisa dan kemajuan" keterangan="Yang masih harus dikerjakan dan yang sudah selesai.">
+                <section className="flex min-w-0 flex-col items-center justify-center rounded-card bg-sun p-6 text-center text-brand-900 shadow-card lg:col-span-2">
+                    <JudulKartu ikon={ChartPie}>Progres semua tugas</JudulKartu>
+                    <DonatStatus data={data.status} persenSelesai={data.persenSelesai} />
 
-                {data.persenTepatWaktu !== null && (
-                    <p className="mt-3 text-sm">{data.persenTepatWaktu}% tugas selesai tepat waktu</p>
-                )}
-            </section>
+                    <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+                        {data.status.map((item) => (
+                            <li key={item.nama} className="flex items-center gap-1.5">
+                                <span
+                                    className={`size-2.5 rounded-full ${
+                                        { Belum: "bg-status-belum", Proses: "bg-coral", Selesai: "bg-brand-900" }[item.nama]
+                                    }`}
+                                />
+                                {item.nama} <b>{item.jumlah}</b>
+                            </li>
+                        ))}
+                    </ul>
 
-            <Kotak
-                judul="Terlambat"
-                keterangan="Belum selesai dan sudah lewat deadline"
-                aksi="Lihat daftarnya"
-                onAksi={bukaTerlambat}
-                className="bg-coral-soft lg:col-span-2"
-            >
-                <p className="mt-4 text-6xl font-bold text-status-terlambat">{terlambat.length}</p>
-                {terlambat.length > 0 && (
-                    <p className="text-sm">
-                        Paling lama {-Math.min(...terlambat.map((tugas) => tugas.sisa_hari))} hari.
-                    </p>
-                )}
-            </Kotak>
+                    {data.persenTepatWaktu !== null && (
+                        <p className="mt-3 text-sm">{data.persenTepatWaktu}% tugas selesai tepat waktu</p>
+                    )}
+                </section>
 
-            <section className="min-w-0 rounded-card bg-paper p-4 shadow-card sm:p-6 lg:col-span-4">
-                <h2 className="font-semibold">Sisa tugas menurut prioritas dan level</h2>
-                <p className="text-sm text-ink-soft">Baris: prioritas. Kolom: level. Klik angka untuk melihat tugasnya.</p>
+                <section className="flex min-w-0 flex-col rounded-card bg-paper p-4 shadow-card sm:p-6 lg:col-span-4">
+                    <JudulKartu ikon={LayoutGrid}>Sisa tugas menurut prioritas dan level</JudulKartu>
+                    <p className="text-sm text-ink-soft">Baris: prioritas. Kolom: level. Klik angka untuk melihat tugasnya.</p>
 
-                <div className="mt-4 grid grid-cols-[4.5rem_repeat(4,minmax(0,1fr))] gap-1.5 text-center text-sm">
-                    <span />
-                    {kolomLevel.map((level) => (
-                        <span key={level ?? "tanpa"} className="text-xs text-ink-soft">
-                            {level ?? "Tanpa"}
-                        </span>
-                    ))}
+                    <div className="mt-4 grid flex-1 grid-rows-[auto_repeat(3,minmax(3.5rem,1fr))] grid-cols-[4.5rem_repeat(4,minmax(0,1fr))] gap-1.5 text-center text-sm">
+                        <span />
+                        {kolomLevel.map((level) => (
+                            <span key={level ?? "tanpa"} className="text-xs text-ink-soft">
+                                {level ?? "Tanpa"}
+                            </span>
+                        ))}
 
-                    {DAFTAR_PRIORITAS.map((prioritas) => (
-                        <div key={prioritas} className="contents">
-                            <span className="self-center text-left text-xs text-ink-soft">{prioritas}</span>
+                        {DAFTAR_PRIORITAS.map((prioritas) => (
+                            <div key={prioritas} className="contents">
+                                <span className="self-center text-left text-xs text-ink-soft">{prioritas}</span>
 
-                            {kolomLevel.map((level) => {
-                                const daftar = belumSelesai.filter(
-                                    (tugas) => tugas.prioritas === prioritas && (tugas.level ?? null) === level
-                                );
-                                const bobot = BOBOT_PRIORITAS[prioritas] + (BOBOT_LEVEL[level] ?? 0);
+                                {kolomLevel.map((level) => {
+                                    const daftar = belumSelesai.filter(
+                                        (tugas) => tugas.prioritas === prioritas && (tugas.level ?? null) === level
+                                    );
+                                    const bobot = BOBOT_PRIORITAS[prioritas] + (BOBOT_LEVEL[level] ?? 0);
 
-                                return (
-                                    <button
-                                        key={level ?? "tanpa"}
-                                        type="button"
-                                        disabled={daftar.length === 0}
-                                        onClick={() => bukaSel(prioritas, level, daftar)}
-                                        aria-label={`Prioritas ${prioritas}, ${level ?? "tanpa level"}: ${daftar.length} tugas`}
-                                        className={`rounded-xl py-4 font-semibold hover:ring-2 hover:ring-brand-500 disabled:bg-mist disabled:text-ink-soft/50 disabled:ring-0 ${
-                                            daftar.length ? WARNA_PETA[bobot] : ""
-                                        }`}
-                                    >
-                                        {daftar.length}
-                                    </button>
-                                );
-                            })}
+                                    return (
+                                        <button
+                                            key={level ?? "tanpa"}
+                                            type="button"
+                                            disabled={daftar.length === 0}
+                                            onClick={() => bukaSel(prioritas, level, daftar)}
+                                            aria-label={`Prioritas ${prioritas}, ${level ?? "tanpa level"}: ${daftar.length} tugas`}
+                                            className={`rounded-xl font-semibold hover:ring-2 hover:ring-brand-500 disabled:bg-mist disabled:text-ink-soft/50 disabled:ring-0 ${
+                                                daftar.length ? WARNA_PETA[bobot] : ""
+                                            }`}
+                                        >
+                                            {daftar.length}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <Kotak
+                    ikon={ChartColumn}
+                    judul="Tugas selesai per minggu"
+                    keterangan={`Minggu lalu ${pekanLalu} tugas. ${perbandingan}`}
+                    className="bg-paper lg:col-span-3"
+                >
+                    <div className="relative mt-3 min-h-48 flex-1">
+                        <div className="absolute inset-0">
+                            <GrafikBatang data={dataMinggu} warnaTeks="var(--color-ink-soft)" onPilih={bukaMinggu} />
                         </div>
-                    ))}
-                </div>
-            </section>
+                    </div>
+                    <p className="mt-2 text-xs text-ink-soft">Kuning: minggu ini. Klik kolom untuk melihat tugasnya.</p>
+                </Kotak>
 
-            <Kotak
-                judul="Deadline 7 hari ke depan"
-                keterangan={puncak.jumlah ? `Paling padat ${puncak.hari}.` : "Belum ada deadline."}
-                className="bg-brand-600 text-white lg:col-span-3"
-            >
-                <div className="mt-3">
-                    <GrafikBatang data={dataHari} warnaTeks="var(--color-brand-100)" onPilih={bukaHari} />
-                </div>
-                <p className="mt-2 text-xs text-brand-100">Klik kolom untuk melihat tugasnya.</p>
-            </Kotak>
+                <section className="min-w-0 rounded-card bg-paper p-5 shadow-card sm:p-6 lg:col-span-3">
+                    <JudulKartu ikon={FolderKanban}>Progres tiap folder</JudulKartu>
+                    <p className="text-sm text-ink-soft">Diurutkan dari persentase selesai terendah.</p>
 
-            <Kotak
-                judul="Tugas selesai per minggu"
-                keterangan={`Minggu lalu ${pekanLalu} tugas. ${perbandingan}`}
-                className="bg-paper lg:col-span-3"
-            >
-                <div className="mt-3">
-                    <GrafikBatang data={dataMinggu} warnaTeks="var(--color-ink-soft)" onPilih={bukaMinggu} />
-                </div>
-                <p className="mt-2 text-xs text-ink-soft">Kuning: minggu ini. Klik kolom untuk melihat tugasnya.</p>
-            </Kotak>
-
-            <section className="min-w-0 rounded-card bg-paper p-5 shadow-card sm:p-6 lg:col-span-6">
-                <h2 className="text-lg font-semibold">Progres tiap folder</h2>
-                <p className="text-sm text-ink-soft">Diurutkan dari persentase selesai terendah.</p>
-
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    {folder.map((item) => (
-                        <li key={item.kunci}>
-                            <Link
-                                href={item.kunci ? `/kategori?folder=${item.kunci}` : "/kategori"}
-                                className="block h-full rounded-2xl bg-mist p-4 transition-colors hover:bg-mint"
-                            >
-                                <span className="flex items-baseline justify-between gap-2">
-                                    <span className="truncate font-semibold">{item.nama}</span>
-                                    <span className="text-xl font-bold text-brand-600">{item.persen}%</span>
-                                </span>
-                                <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-paper">
-                                    <span className="block h-full rounded-full bg-brand-600" style={{ width: `${item.persen}%` }} />
-                                </span>
-                                <span className="mt-2 block text-xs text-ink-soft">
-                                    {item.selesai} dari {item.total} selesai
-                                    {item.terlambat > 0 && (
-                                        <span className="font-semibold text-status-terlambat"> · {item.terlambat} terlambat</span>
-                                    )}
-                                </span>
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            </section>
+                    <ul className={`mt-4 grid gap-3 ${folder.length > 3 ? "sm:grid-cols-2" : ""}`}>
+                        {folder.map((item) => (
+                            <li key={item.kunci}>
+                                <Link
+                                    href={item.kunci ? `/kategori?folder=${item.kunci}` : "/kategori"}
+                                    className="block h-full rounded-2xl bg-mist p-4 transition-colors hover:bg-mint"
+                                >
+                                    <span className="flex items-baseline justify-between gap-2">
+                                        <span className="truncate font-semibold">{item.nama}</span>
+                                        <span className="text-xl font-bold text-brand-600">{item.persen}%</span>
+                                    </span>
+                                    <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-paper">
+                                        <span className="block h-full rounded-full bg-brand-600" style={{ width: `${item.persen}%` }} />
+                                    </span>
+                                    <span className="mt-2 block text-xs text-ink-soft">
+                                        {item.selesai} dari {item.total} selesai
+                                        {item.terlambat > 0 && (
+                                            <span className="font-semibold text-status-terlambat"> · {item.terlambat} terlambat</span>
+                                        )}
+                                    </span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            </Bagian>
 
             <PanelDetail panel={panel} onClose={() => setPanel(null)} />
         </div>

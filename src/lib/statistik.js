@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { formatTanggal, hariIni } from "@/lib/date";
+import { formatTanggal, geserTanggal, hariIni } from "@/lib/date";
 import { DAFTAR_STATUS } from "@/lib/daftarPilihan";
 import { formatLetak } from "@/lib/letak";
 
@@ -24,14 +24,6 @@ function teksWaktu(sisaHari) {
     return sisaHari === 1 ? "Besok" : `${sisaHari} hari lagi`;
 }
 
-// Tanggal "2026-12-25" digeser sekian hari.
-function geserTanggal(tanggal, jumlahHari) {
-    const hasil = new Date(`${tanggal}T00:00:00Z`);
-    hasil.setUTCDate(hasil.getUTCDate() + jumlahHari);
-
-    return hasil.toISOString().slice(0, 10);
-}
-
 const persen = (bagian, total) => (total === 0 ? 0 : Math.round((bagian / total) * 100));
 
 // Semua angka dashboard dihitung dari tugas aktif (tidak di sampah) milik pengguna.
@@ -40,6 +32,7 @@ export async function ambilStatistik(idPengguna) {
     const hasil = await query(
         `SELECT t.id_tugas, t.judul, t.status, t.prioritas, t.level,
                 (t.deadline - CURRENT_DATE) AS sisa_hari,
+                to_char(t.deadline, 'YYYY-MM-DD') AS tanggal_deadline,
                 (t.selesai_pada::date - date_trunc('week', CURRENT_DATE)::date) AS selesai_dari_senin,
                 (t.selesai_pada::date <= t.deadline) AS tepat_waktu,
                 f.id_folder, f.nama AS nama_folder, k.nama AS nama_kategori
@@ -95,20 +88,6 @@ function hitungStatistik(daftarTugas, tanggalIni) {
         }
     }
 
-    // Deadline 7 hari ke depan, mulai besok.
-    const formatHari = (tanggal, opsi) =>
-        new Intl.DateTimeFormat("id-ID", { ...opsi, timeZone: "UTC" }).format(new Date(`${tanggal}T00:00:00Z`));
-    const beban = Array.from({ length: 7 }, (_, i) => {
-        const tanggal = geserTanggal(tanggalIni, i + 1);
-
-        return {
-            sisaHari: i + 1,
-            label: formatHari(tanggal, { weekday: "short" }),
-            hari: formatHari(tanggal, { weekday: "long", day: "numeric", month: "short" }),
-            jumlah: belumSelesai.filter((tugas) => tugas.sisa_hari === i + 1).length,
-        };
-    });
-
     // Progres per folder, yang paling tertinggal di urutan pertama.
     const folder = new Map();
 
@@ -138,7 +117,14 @@ function hitungStatistik(daftarTugas, tanggalIni) {
         belumSelesai,
         status: DAFTAR_STATUS.map((nama) => ({ nama, jumlah: daftarTugas.filter((t) => t.status === nama).length })),
         mingguan,
-        beban,
+        hariIni: tanggalIni,
+        kalender: daftarTugas.map((tugas) => ({
+            id_tugas: tugas.id_tugas,
+            judul: tugas.judul,
+            letak: formatLetak(tugas.nama_folder, tugas.nama_kategori),
+            status: tugas.status,
+            deadline: tugas.tanggal_deadline,
+        })),
         folder: [...folder.values()]
             .map((item) => ({ ...item, persen: persen(item.selesai, item.total) }))
             .sort((a, b) => a.persen - b.persen || b.terlambat - a.terlambat),
