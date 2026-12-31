@@ -24,3 +24,5 @@ export const DAFTAR_WARNA = [
   { kode: "#78350F", title: "Cokelat" },
   { kode: "#64748B", title: "Abu-abu" },
 ];
+
+export const DAFTAR_JENIS_SARAN = ["Fitur", "Bug", "Tampilan", "Lainnya"];

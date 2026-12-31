@@ -7,26 +7,31 @@ const VARIANTS = {
     danger: "bg-status-terlambat text-white hover:opacity-90",
     ghost: "text-ink-soft hover:bg-mint hover:text-brand-600",
     dangerGhost: "text-status-terlambat hover:bg-coral-soft",
+    dangerSoft: "bg-coral-soft text-status-terlambat hover:bg-status-terlambat hover:text-white",
+    sun: "bg-sun text-ink hover:opacity-90",
 };
 
 const SIZES = {
-    sm: "px-3.5 py-2 text-sm",
-    md: "px-5 py-2.5",
-    lg: "px-6 py-3",
+    sm: "rounded-control px-3.5 py-2 text-sm",
+    md: "rounded-control px-5 py-2.5",
+    lg: "rounded-control px-6 py-3",
+    icon: "size-11 shrink-0 rounded-full",
 };
 
 // Tombol dasar.
 // icon: komponen ikon dari lucide-react (opsional).
 // loading: menampilkan putaran dan menonaktifkan tombol saat proses berjalan.
-export default function Button({ variant = "primary", size = "md", loading = false, icon: Icon, className = "", children, ...props }) {
+// size="icon": tombol bulat tanpa teks (wajib diberi aria-label).
+// isi: ikon diwarnai penuh.
+export default function Button({ variant = "primary", size = "md", loading = false, icon: Icon, isi = false, className = "", children, ...props }) {
     return (
         <button
             type="button"
             {...props}
             disabled={loading || props.disabled}
-            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+            className={`inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
         >
-            {loading ? <LoaderCircle className="size-5 animate-spin" /> : Icon && <Icon className="size-5" />}
+            {loading ? <LoaderCircle className="size-5 animate-spin" /> : Icon && <Icon className="size-5" fill={isi ? "currentColor" : "none"} />}
             {children}
         </button>
     );

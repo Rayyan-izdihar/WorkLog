@@ -13,6 +13,9 @@ const PAGE_TITLES = [
     { path: "/tugas", title: "Detail Tugas" },
     { path: "/sampah", title: "Sampah" },
     { path: "/saran", title: "Kirim Saran" },
+    { path: "/admin/pengguna", title: "Kelola Pengguna" },
+    { path: "/admin/saran", title: "Saran dan Rekomendasi" },
+    { path: "/admin", title: "Dashboard Admin" },
 ];
 
 function getPageTitle(pathname) {
@@ -21,7 +24,7 @@ function getPageTitle(pathname) {
     return page ? page.title : "WorkLog";
 }
 
-export default function Header({ name, email }) {
+export default function Header({ name, email, area = "user" }) {
     const pathname = usePathname();
 
     return (
@@ -31,8 +34,13 @@ export default function Header({ name, email }) {
             <h1 className="font-heading text-xl font-semibold md:text-2xl">{getPageTitle(pathname)}</h1>
 
             <div className="ml-auto flex items-center gap-2 md:gap-4">
-                <SearchBox />
-                <Notifikasi />
+                {/* Pencarian dan notifikasi hanya untuk user. */}
+                {area === "user" && (
+                    <>
+                        <SearchBox />
+                        <Notifikasi />
+                    </>
+                )}
                 <UserMenu name={name} email={email} />
             </div>
         </header>

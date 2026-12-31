@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { query } from "@/lib/db";
+import { adalahAdmin, alamatBeranda } from "@/lib/peran";
 import { buatToken, verifikasiToken, NAMA_COOKIE, MASA_COOKIE_DETIK } from "@/lib/jwt";
 
 // Hash palsu dipakai saat email tidak ditemukan, supaya waktu respons login
@@ -71,9 +72,7 @@ export async function ambilPenggunaAktif() {
 
 
 // ---------- Penjaga halaman ----------
-export function alamatBeranda(peran) {
-    return peran === "admin" ? "/admin" : "/dashboard";
-}
+export { alamatBeranda };
 
 // Dipakai di awal halaman yang butuh login.
 // Contoh: const pengguna = await wajibLogin("user");
@@ -84,9 +83,19 @@ export async function wajibLogin(peranDiizinkan) {
         redirect("/api/auth/sesi-berakhir");
     }
 
-    if (pengguna.peran !== peranDiizinkan) {
+    // "admin" mencakup super admin.
+    const diizinkan = peranDiizinkan === "admin" ? adalahAdmin(pengguna.peran) : pengguna.peran === peranDiizinkan;
+
+    if (!diizinkan) {
         redirect(alamatBeranda(pengguna.peran));
     }
 
     return pengguna;
+}
+
+// Dipakai di API admin: data admin yang login, atau null.
+export async function ambilAdmin() {
+    const pengguna = await ambilPenggunaAktif();
+
+    return pengguna && adalahAdmin(pengguna.peran) ? pengguna : null;
 }

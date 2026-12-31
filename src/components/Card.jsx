@@ -1,8 +1,8 @@
 // Kartu putih dasar yang dipakai di semua halaman.
-// className tambahan bisa dikirim untuk mengatur jarak atau ukuran.
-export default function Card({ className = "", children, ...props }) {
+// warna dan jarak dipakai untuk mengganti bawaan; className untuk tambahan lain.
+export default function Card({ warna = "bg-paper shadow-card", jarak = "p-6", className = "", children, ...props }) {
     return (
-        <div className={`rounded-card bg-paper p-6 shadow-card ${className}`} {...props}>
+        <div className={`rounded-card ${warna} ${jarak} ${className}`} {...props}>
             {children}
         </div>
     );

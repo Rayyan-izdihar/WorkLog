@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import useHalamanTerakhir from "@/hooks/useHalamanTerakhir";
-import { FolderKanban, LayoutDashboard, MessageSquareText, Trash2 } from "lucide-react";
+import { FolderKanban, LayoutDashboard, MessageSquareText, Trash2, Users } from "lucide-react";
 
 // Menu sidebar untuk area user.
 // match: daftar awalan alamat yang membuat menu ini tampil aktif.
@@ -16,15 +16,23 @@ const USER_NAV = [
     { href: "/saran", label: "Saran", icon: MessageSquareText, match: ["/saran"] },
 ];
 
-function isActivePath(pathname, paths) {
-    return paths.some((path) => pathname === path || pathname.startsWith(path + "/"));
+// exact: aktif hanya di alamat yang sama persis.
+const ADMIN_NAV = [
+    { href: "/admin", label: "Dashboard", icon: LayoutDashboard, match: ["/admin"], exact: true },
+    { href: "/admin/pengguna", label: "Pengguna", icon: Users, match: ["/admin/pengguna"] },
+    { href: "/admin/saran", label: "Saran", icon: MessageSquareText, match: ["/admin/saran"] },
+];
+
+function isActivePath(pathname, item) {
+    return item.match.some((path) => pathname === path || (!item.exact && pathname.startsWith(path + "/")));
 }
 
 
 
-export default function Sidebar() {
+export default function Sidebar({ area = "user" }) {
+    const daftarMenu = area === "admin" ? ADMIN_NAV : USER_NAV;
     const pathname = usePathname();
-    const menuAktif = USER_NAV.find((item) => isActivePath(pathname, item.match));
+    const menuAktif = daftarMenu.find((item) => isActivePath(pathname, item));
     const halamanTerakhir = useHalamanTerakhir(menuAktif?.href);
 
     // Menu aktif ke halaman utamanya, menu lain ke halaman terakhir yang dibuka di menu itu.
@@ -33,13 +41,13 @@ export default function Sidebar() {
     return (
         <>
             <aside className="sticky top-4 z-30 hidden h-[calc(100vh-2rem)] w-20 shrink-0 flex-col items-center gap-8 self-start rounded-card bg-paper py-6 shadow-card md:flex">
-                <Link href="/dashboard" aria-label="WorkLog">
+                <Link href={daftarMenu[0].href} aria-label="WorkLog">
                     <Image src="/worklog-mark.svg" alt="WorkLog" width={44} height={44} priority />
                 </Link>
 
                 <nav className="flex flex-1 flex-col gap-3">
-                    {USER_NAV.map((item) => {
-                        const active = isActivePath(pathname, item.match);
+                    {daftarMenu.map((item) => {
+                        const active = isActivePath(pathname, item);
 
                         return (
                             <Link
@@ -65,8 +73,8 @@ export default function Sidebar() {
             </aside>
 
             <nav className="fixed inset-x-3 bottom-3 z-30 flex justify-around rounded-full bg-paper p-2 shadow-card md:hidden">
-                {USER_NAV.map((item) => {
-                    const active = isActivePath(pathname, item.match);
+                {daftarMenu.map((item) => {
+                    const active = isActivePath(pathname, item);
 
                     return (
                         <Link

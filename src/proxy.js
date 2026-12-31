@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifikasiToken, NAMA_COOKIE } from "@/lib/jwt";
+import { adalahAdmin, alamatBeranda } from "@/lib/peran";
 
 // Proxy ini hanya memeriksa tanda tangan token dan role.
 // Pemeriksaan akun aktif dan kepemilikan data dilakukan di halaman/API
@@ -25,7 +26,7 @@ export async function proxy(request) {
     // Halaman untuk tamu: yang sudah login dikirim ke halaman utamanya.
     if (termasuk(pathname, HALAMAN_TAMU)) {
         if (sesi) {
-            return alihkan(request, sesi.peran === "admin" ? "/admin" : "/dashboard");
+            return alihkan(request, alamatBeranda(sesi.peran));
         }
         return NextResponse.next();
     }
@@ -36,7 +37,7 @@ export async function proxy(request) {
     }
 
     // Admin dan user punya halaman masing-masing.
-    if (termasuk(pathname, HALAMAN_ADMIN) && sesi.peran !== "admin") {
+    if (termasuk(pathname, HALAMAN_ADMIN) && !adalahAdmin(sesi.peran)) {
         return alihkan(request, "/dashboard");
     }
 

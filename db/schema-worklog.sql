@@ -11,7 +11,7 @@ CREATE TABLE pengguna (
   email           VARCHAR(255) NOT NULL UNIQUE,      -- disimpan huruf kecil, wajib @gmail.com
   kata_sandi_hash VARCHAR(255) NOT NULL,             -- hasil bcrypt, bukan kata sandi asli
   peran           VARCHAR(10)  NOT NULL DEFAULT 'user'
-                  CHECK (peran IN ('admin', 'user')),
+                  CHECK (peran IN ('superadmin', 'admin', 'user')),
   aktif           BOOLEAN      NOT NULL DEFAULT TRUE, -- FALSE = akun dinonaktifkan
   login_terakhir  TIMESTAMPTZ,                       -- diisi saat login berhasil
   dibuat_pada     TIMESTAMPTZ  NOT NULL DEFAULT NOW()

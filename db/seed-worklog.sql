@@ -31,13 +31,14 @@ BEGIN;
 -- 1. PENGGUNA
 -- ------------------------------------------------------------
 INSERT INTO pengguna
-  (id_pengguna, nama,                    email,                     kata_sandi_hash,                                                peran,   aktif, login_terakhir,                dibuat_pada                )
+  (id_pengguna, nama,                    email,                      kata_sandi_hash,                                                peran,        aktif, login_terakhir,                dibuat_pada                )
 VALUES
-  (1,           'Administrator WorkLog', 'admin.worklog@gmail.com', '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'admin', TRUE,  NOW() - INTERVAL '20 minutes', NOW() - INTERVAL '120 days'),
-  (2,           'Rayyan Pratama',        'rayyan.demo@gmail.com',   '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'user',  TRUE,  NOW() - INTERVAL '2 hours',    NOW() - INTERVAL '75 days' ),
-  (3,           'Alya Putri',            'alya.demo@gmail.com',     '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'user',  TRUE,  NOW() - INTERVAL '1 day',      NOW() - INTERVAL '48 days' ),
-  (4,           'Bima Saputra',          'bima.demo@gmail.com',     '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'user',  FALSE, NOW() - INTERVAL '35 days',    NOW() - INTERVAL '90 days' ),
-  (5,           'Dika Ramadhan',         'dika.demo@gmail.com',     '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'user',  TRUE,  NOW() - INTERVAL '6 days',     NOW() - INTERVAL '18 days' );
+  (1,           'Administrator WorkLog', 'admin.worklog@gmail.com',  '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'superadmin', TRUE,  NOW() - INTERVAL '20 minutes', NOW() - INTERVAL '120 days'),
+  (2,           'Admin WorkLog',         'admin2.worklog@gmail.com', '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'admin',      TRUE,  NOW() - INTERVAL '3 days',     NOW() - INTERVAL '60 days' ),
+  (3,           'Rayyan Pratama',        'rayyan.demo@gmail.com',    '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'user',       TRUE,  NOW() - INTERVAL '2 hours',    NOW() - INTERVAL '75 days' ),
+  (4,           'Alya Putri',            'alya.demo@gmail.com',      '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'user',       TRUE,  NOW() - INTERVAL '1 day',      NOW() - INTERVAL '48 days' ),
+  (5,           'Bima Saputra',          'bima.demo@gmail.com',      '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'user',       FALSE, NOW() - INTERVAL '35 days',    NOW() - INTERVAL '90 days' ),
+  (6,           'Dika Ramadhan',         'dika.demo@gmail.com',      '$2b$10$HaCnli6jnaespyeZUmUPdOYPhH8pOUb9dvMwwU8/zUkcp4wYgpvs.', 'user',       TRUE,  NOW() - INTERVAL '6 days',     NOW() - INTERVAL '18 days' );
 
 
 -- ------------------------------------------------------------
