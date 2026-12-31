@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 
 const VARIANTS = {
@@ -23,15 +24,28 @@ const SIZES = {
 // loading: menampilkan putaran dan menonaktifkan tombol saat proses berjalan.
 // size="icon": tombol bulat tanpa teks (wajib diberi aria-label).
 // isi: ikon diwarnai penuh.
-export default function Button({ variant = "primary", size = "md", loading = false, icon: Icon, isi = false, className = "", children, ...props }) {
+// href: jika diisi, hasilnya tautan (Link) dengan tampilan tombol.
+export default function Button({ variant = "primary", size = "md", loading = false, icon: Icon, isi = false, href, className = "", children, ...props }) {
+    const gaya = `inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+    const ikon = Icon && <Icon className="size-5" fill={isi ? "currentColor" : "none"} />;
+
+    if (href) {
+        return (
+            <Link href={href} {...props} className={gaya}>
+                {ikon}
+                {children}
+            </Link>
+        );
+    }
+
     return (
         <button
             type="button"
             {...props}
             disabled={loading || props.disabled}
-            className={`inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+            className={gaya}
         >
-            {loading ? <LoaderCircle className="size-5 animate-spin" /> : Icon && <Icon className="size-5" fill={isi ? "currentColor" : "none"} />}
+            {loading ? <LoaderCircle className="size-5 animate-spin" /> : ikon}
             {children}
         </button>
     );

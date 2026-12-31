@@ -40,7 +40,7 @@ function Kotak({ ikon, judul, keterangan, aksi, onAksi, className = "bg-paper", 
     return (
         <section className={`flex min-w-0 flex-col rounded-card p-5 shadow-card sm:p-6 ${className}`}>
             <JudulKartu ikon={ikon}>{judul}</JudulKartu>
-            <p className="text-sm opacity-80">{keterangan}</p>
+            <p className="mt-1 text-sm opacity-80">{keterangan}</p>
             {children}
 
             {aksi && (
@@ -131,9 +131,9 @@ export default function Dashboard({ data }) {
     return (
         <div className="space-y-10 pb-4">
             <Bagian judul="Kerjakan sekarang" keterangan="Tugas yang sebaiknya didahulukan.">
-                <section className="min-w-0 rounded-card bg-brand-900 p-5 text-white shadow-card sm:p-7 lg:col-span-4">
+                <section className="flex min-w-0 flex-col rounded-card bg-brand-900 p-5 text-white shadow-card sm:p-7 lg:col-span-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="flex items-center gap-2 text-sm font-medium text-brand-200">
+                        <p className="flex items-center gap-2 text-md font-medium text-brand-200">
                             <Lightbulb className="size-4" aria-hidden="true" />
                             Saran pengerjaan
                         </p>
@@ -191,7 +191,7 @@ export default function Dashboard({ data }) {
                             </ol>
                         </>
                     ) : (
-                        <p className="py-6 text-center text-brand-100 font-medium">Tidak ada tugas tersisa di folder ini.</p>
+                        <p className="flex flex-1 items-center justify-center py-6 text-center text-brand-100 font-medium">Tidak ada tugas tersisa di folder ini.</p>
                     )}
                 </section>
 
@@ -321,7 +321,7 @@ export default function Dashboard({ data }) {
 
                 <section className="min-w-0 rounded-card bg-paper p-5 shadow-card sm:p-6 lg:col-span-3">
                     <JudulKartu ikon={FolderKanban}>Progres tiap folder</JudulKartu>
-                    <p className="text-sm text-ink-soft">Diurutkan dari persentase selesai terendah.</p>
+                    <p className="mt-1 text-sm text-ink-soft">Diurutkan dari persentase selesai terendah.</p>
 
                     <ul className={`mt-4 grid gap-3 ${folder.length > 3 ? "sm:grid-cols-2" : ""}`}>
                         {folder.map((item) => (
