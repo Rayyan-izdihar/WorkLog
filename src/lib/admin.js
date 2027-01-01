@@ -39,3 +39,38 @@ export async function ambilDaftarPengguna(daftarPeran) {
 
     return hasil.rows;
 }
+
+// Data rincian untuk dashboard admin. Hanya data akun dan saran, tanpa isi tugas.
+export async function ambilRincianAdmin() {
+    const [bulanan, keaktifan, lamaTidakMasuk, jenisSaran] = await Promise.all([
+        // Pendaftaran 6 bulan terakhir, termasuk bulan yang kosong.
+        query(`SELECT to_char(b.awal, 'YYYY-MM') AS bulan, COUNT(p.id_pengguna)::int AS jumlah
+               FROM generate_series(date_trunc('month', CURRENT_DATE) - INTERVAL '5 months',
+                                    date_trunc('month', CURRENT_DATE), INTERVAL '1 month') AS b(awal)
+               LEFT JOIN pengguna p ON p.peran = 'user' AND date_trunc('month', p.dibuat_pada) = b.awal
+               GROUP BY b.awal
+               ORDER BY b.awal`),
+        query(`SELECT COUNT(*) FILTER (WHERE aktif AND login_terakhir >= NOW() - INTERVAL '7 days')::int AS minggu,
+                      COUNT(*) FILTER (WHERE aktif AND login_terakhir < NOW() - INTERVAL '7 days'
+                                             AND login_terakhir >= NOW() - INTERVAL '30 days')::int AS bulan,
+                      COUNT(*) FILTER (WHERE aktif AND login_terakhir < NOW() - INTERVAL '30 days')::int AS lama,
+                      COUNT(*) FILTER (WHERE aktif AND login_terakhir IS NULL)::int AS belum,
+                      COUNT(*) FILTER (WHERE NOT aktif)::int AS nonaktif
+               FROM pengguna WHERE peran = 'user'`),
+        // Akun aktif yang 30 hari lebih tidak masuk (atau tidak pernah masuk sejak mendaftar).
+        query(`SELECT id_pengguna, nama, (CURRENT_DATE - COALESCE(login_terakhir, dibuat_pada)::date) AS hari,
+                      login_terakhir IS NULL AS belum_pernah
+               FROM pengguna
+               WHERE peran = 'user' AND aktif AND COALESCE(login_terakhir, dibuat_pada) < NOW() - INTERVAL '30 days'
+               ORDER BY COALESCE(login_terakhir, dibuat_pada)
+               LIMIT 3`),
+        query("SELECT jenis, COUNT(*)::int AS jumlah FROM saran GROUP BY jenis"),
+    ]);
+
+    return {
+        bulanan: bulanan.rows,
+        keaktifan: keaktifan.rows[0],
+        lamaTidakMasuk: lamaTidakMasuk.rows,
+        jenisSaran: jenisSaran.rows,
+    };
+}

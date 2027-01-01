@@ -31,12 +31,13 @@ export function DonatStatus({ data, persenSelesai }) {
 }
 
 // Grafik batang yang bisa diklik.
-// data: [{ label, jumlah, fill }], onPilih(indeks): dipanggil saat batang diklik.
-export function GrafikBatang({ data, warnaTeks, onPilih }) {
+// data: [{ label, jumlah, fill }], onPilih(indeks): opsional, dipanggil saat batang diklik.
+// nama: sebutan nilai di tooltip.
+export function GrafikBatang({ data, warnaTeks, onPilih, nama = "Tugas" }) {
     const gayaTeks = { fontSize: 12, fill: warnaTeks };
 
     const tanganiKlikChart = (state) => {
-        if (state?.activeTooltipIndex == null) return;
+        if (!onPilih || state?.activeTooltipIndex == null) return;
 
         const indeks = Number(state.activeTooltipIndex);
 
@@ -47,7 +48,7 @@ export function GrafikBatang({ data, warnaTeks, onPilih }) {
     };
 
     return (
-        <div className="h-full w-full [&_.recharts-surface]:cursor-pointer [&_.recharts-surface]:outline-none [&_.recharts-wrapper]:outline-none [&_*:focus]:outline-none">
+        <div className={`h-full w-full ${onPilih ? "[&_.recharts-surface]:cursor-pointer" : ""} [&_.recharts-surface]:outline-none [&_.recharts-wrapper]:outline-none [&_*:focus]:outline-none`}>
             <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                     data={data}
@@ -59,7 +60,7 @@ export function GrafikBatang({ data, warnaTeks, onPilih }) {
                     <Tooltip contentStyle={GAYA_TOOLTIP} cursor={{ fill: warnaTeks, fillOpacity: 0.08, stroke: "none" }} />
                     <Bar
                         dataKey="jumlah"
-                        name="Tugas"
+                        name={nama}
                         radius={[8, 8, 0, 0]}
                         maxBarSize={40}
                         minPointSize={4}
