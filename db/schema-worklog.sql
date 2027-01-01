@@ -58,6 +58,8 @@ CREATE TABLE tugas (
   selesai_pada             TIMESTAMPTZ,                  -- terisi saat status menjadi Selesai
   notifikasi_dibaca_tahap  VARCHAR(10)
                            CHECK (notifikasi_dibaca_tahap IN ('besok', 'hari_ini', 'terlambat')),
+  notifikasi_dihapus_tahap VARCHAR(10)
+                           CHECK (notifikasi_dihapus_tahap IN ('besok', 'hari_ini', 'terlambat')),
   dihapus_bersama_kategori BOOLEAN      NOT NULL DEFAULT FALSE, -- TRUE = ikut terhapus karena kategorinya dihapus
   dibuat_pada              TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
   diubah_pada              TIMESTAMPTZ  NOT NULL DEFAULT NOW(),

@@ -58,3 +58,16 @@ export function geserBulan(bulan, jumlahBulan) {
 export function formatKalender(isoDate, opsi) {
     return new Intl.DateTimeFormat("id-ID", { ...opsi, timeZone: "UTC" }).format(new Date(`${isoDate}T00:00:00Z`));
 }
+
+// Selisih waktu sampai sekarang, misalnya "5 menit yang lalu".
+export function formatWaktuLalu(waktu) {
+    const detik = Math.max(0, Math.floor((Date.now() - new Date(waktu).getTime()) / 1000));
+
+    if (detik < 60) return `${detik} detik yang lalu`;
+    if (detik < 3600) return `${Math.floor(detik / 60)} menit yang lalu`;
+    if (detik < 86400) return `${Math.floor(detik / 3600)} jam yang lalu`;
+
+    const hari = Math.floor(detik / 86400);
+
+    return hari < 30 ? `${hari} hari yang lalu` : `${Math.floor(hari / 30)} bulan yang lalu`;
+}

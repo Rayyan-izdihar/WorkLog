@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, CalendarClock, CircleAlert, Clock3 } from "lucide-react";
+import { Bell, CalendarClock, CircleAlert, Clock3, Trash2 } from "lucide-react";
+import Button from "@/components/Button";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { useToast } from "@/components/layout/ToastProvider";
 import useClickOutside from "@/hooks/useClickOutside";
+import { formatWaktuLalu } from "@/lib/date";
 import { EVENT_DATA_BERUBAH, kirimJson } from "@/lib/kirimJson";
 import { formatLetak } from "@/lib/letak";
 
@@ -29,6 +32,7 @@ export default function Notifikasi() {
     const [open, setOpen] = useState(false);
     const [data, setData] = useState(null);
     const [error, setError] = useState(false);
+    const [konfirmasi, setKonfirmasi] = useState(false); // konfirmasi "Hapus semua"
     const pathname = usePathname();
     const { showToast } = useToast();
     const wadahRef = useRef(null);
@@ -93,6 +97,14 @@ export default function Notifikasi() {
         }
     }
 
+    async function hapus(body) {
+        const { ok, data: hasil } = await kirimJson("/api/notifikasi", "DELETE", body);
+
+        if (!ok) {
+            showToast(hasil.pesan, "error");
+        }
+    }
+
     function handleKlik(item) {
         setOpen(false);
 
@@ -115,39 +127,55 @@ export default function Notifikasi() {
         }
 
         return (
-            <ul className="max-h-[55vh] space-y-1 overflow-y-auto">
+            <ul className="max-h-[55vh] divide-y divide-line overflow-y-auto [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin]">
                 {daftar.map((item) => {
                     const { ikon: Ikon, warna } = GAYA_TAHAP[item.tahap];
 
                     return (
-                        <li key={item.id_tugas}>
+                        <li
+                            key={item.id_tugas}
+                            className={`flex items-start gap-1 pr-2 hover:bg-mint ${
+                                item.belum_dibaca ? "bg-brand-50/60" : ""
+                            }`}
+                        >
                             <Link
                                 href={`/tugas/${item.id_tugas}`}
                                 onClick={() => handleKlik(item)}
-                                className={`flex items-start gap-3 rounded-xl p-3 hover:bg-mint ${
-                                    item.belum_dibaca ? "bg-brand-50/60" : ""
-                                }`}
+                                className="flex min-w-0 flex-1 items-start gap-3 py-3 pl-3"
                             >
-                                <span className={`grid size-9 shrink-0 place-items-center rounded-full ${warna}`}>
+                                <span className={`relative grid size-9 shrink-0 place-items-center rounded-full ${warna}`}>
                                     <Ikon className="size-[1.125rem]" />
+                                    {item.belum_dibaca && (
+                                        <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-brand-600 ring-2 ring-paper">
+                                            <span className="sr-only">Belum dibaca</span>
+                                        </span>
+                                    )}
                                 </span>
 
-                                <span className="min-w-0 flex-1 text-sm">
-                                    <span className="block break-words">
-                                        <span className="font-semibold">{getPesan(item)}</span> {item.judul}
+                                <span className="min-w-0 flex-1">
+                                    <span className="block text-xs text-ink-soft">
+                                        <span className="font-semibold text-ink">{getPesan(item).slice(0, -1)}</span>
+                                        {" · "}
+                                        {formatWaktuLalu(item.waktu)}
                                     </span>
-
-                                    <span className="mt-1 block truncate text-xs text-ink-soft">
-                                        Letak: {formatLetak(item.nama_folder, item.nama_kategori)}
+                                    <span className="mt-0.5 line-clamp-2 text-sm font-semibold break-words">
+                                        {item.judul}
+                                    </span>
+                                    <span className="mt-0.5 block truncate text-xs text-ink-soft">
+                                        {formatLetak(item.nama_folder, item.nama_kategori)}
                                     </span>
                                 </span>
-
-                                {item.belum_dibaca && (
-                                    <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-brand-600">
-                                        <span className="sr-only">Belum dibaca</span>
-                                    </span>
-                                )}
                             </Link>
+
+                            <Button
+                                size="icon"
+                                variant="dangerGhost"
+                                icon={Trash2}
+                                aria-label={`Hapus notifikasi ${item.judul}`}
+                                title="Hapus notifikasi"
+                                onClick={() => hapus({ id: item.id_tugas })}
+                                className="mt-3"
+                            />
                         </li>
                     );
                 })}
@@ -175,17 +203,27 @@ export default function Notifikasi() {
 
             {open && (
                 <div className="fixed inset-x-3 top-20 z-40 rounded-2xl bg-paper p-2 shadow-card ring-1 ring-line md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-3 md:w-96">
-                    <div className="flex items-center justify-between gap-3 px-3 py-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 px-3 py-2">
                         <h2 className="font-semibold">Notifikasi</h2>
 
-                        <button
-                            type="button"
-                            onClick={() => tandai({ semua: true })}
-                            disabled={belumDibaca === 0}
-                            className="rounded-full px-3 py-1.5 text-xs font-semibold text-brand-600 hover:bg-mint disabled:opacity-40 disabled:hover:bg-transparent"
-                        >
-                            Tandai semua dibaca
-                        </button>
+                        <div className="ml-auto flex">
+                            <button
+                                type="button"
+                                onClick={() => tandai({ semua: true })}
+                                disabled={belumDibaca === 0}
+                                className="rounded-full px-3 py-1.5 text-xs font-semibold text-brand-600 hover:bg-mint disabled:opacity-40 disabled:hover:bg-transparent"
+                            >
+                                Tandai semua dibaca
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setKonfirmasi(true)}
+                                disabled={daftar.length === 0}
+                                className="rounded-full px-3 py-1.5 text-xs font-semibold text-status-terlambat hover:bg-coral-soft disabled:opacity-40 disabled:hover:bg-transparent"
+                            >
+                                Hapus semua
+                            </button>
+                        </div>
                     </div>
 
                     <hr className="mb-1 border-line" />
@@ -193,6 +231,18 @@ export default function Notifikasi() {
                     {renderIsi()}
                 </div>
             )}
+
+            <ConfirmDialog
+                open={konfirmasi}
+                title="Hapus semua notifikasi?"
+                message="Tugasnya tetap ada. Notifikasi muncul lagi jika kondisinya naik, misalnya dari besok ke hari ini."
+                confirmLabel="Hapus semua"
+                onConfirm={() => {
+                    setKonfirmasi(false);
+                    hapus({ semua: true });
+                }}
+                onCancel={() => setKonfirmasi(false)}
+            />
         </div>
     );
 }

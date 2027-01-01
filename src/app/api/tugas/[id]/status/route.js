@@ -7,7 +7,7 @@ import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 //
 // - Menjadi Selesai: selesai_pada diisi (jika belum terisi).
 // - Keluar dari Selesai: selesai_pada dikosongkan.
-// - Status berubah: penanda notifikasi dibaca direset.
+// - Status berubah: penanda notifikasi dibaca dan dihapus direset.
 // Pada UPDATE, nama kolom di sisi kanan (status, selesai_pada) selalu berarti nilai LAMA.
 export async function PATCH(request, { params }) {
     const pengguna = await ambilPenggunaAktif();
@@ -37,6 +37,10 @@ export async function PATCH(request, { params }) {
                  notifikasi_dibaca_tahap = CASE
                      WHEN status <> $1::varchar THEN NULL
                      ELSE notifikasi_dibaca_tahap
+                 END,
+                 notifikasi_dihapus_tahap = CASE
+                     WHEN status <> $1::varchar THEN NULL
+                     ELSE notifikasi_dihapus_tahap
                  END,
                  diubah_pada = NOW()
              WHERE id_tugas = $2 AND id_pengguna = $3 AND dihapus_pada IS NULL`,

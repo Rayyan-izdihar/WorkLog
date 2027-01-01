@@ -43,7 +43,7 @@ export async function pulihkanKategori(idPengguna, id) {
         const hasilTugas = await client.query(
             `UPDATE tugas
              SET id_kategori = $1, dihapus_pada = NULL, dihapus_bersama_kategori = FALSE,
-                 notifikasi_dibaca_tahap = NULL, diubah_pada = NOW()
+                 notifikasi_dibaca_tahap = NULL, notifikasi_dihapus_tahap = NULL, diubah_pada = NOW()
              WHERE id_kategori = $2 AND id_pengguna = $3 AND dihapus_pada IS NOT NULL AND dihapus_bersama_kategori = TRUE`,
             [idTujuan, id, idPengguna]
         );
@@ -130,7 +130,7 @@ export async function pulihkanTugas(idPengguna, id) {
         await client.query(
             `UPDATE tugas
              SET id_kategori = $1, dihapus_pada = NULL, dihapus_bersama_kategori = FALSE,
-                 notifikasi_dibaca_tahap = NULL, diubah_pada = NOW()
+                 notifikasi_dibaca_tahap = NULL, notifikasi_dihapus_tahap = NULL, diubah_pada = NOW()
              WHERE id_tugas = $2 AND id_pengguna = $3`,
             [idTujuan, id, idPengguna]
         );

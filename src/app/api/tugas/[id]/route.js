@@ -69,6 +69,10 @@ export async function PATCH(request, { params }) {
                      WHEN deadline <> $5::date OR status <> $7::varchar THEN NULL
                      ELSE notifikasi_dibaca_tahap
                  END,
+                 notifikasi_dihapus_tahap = CASE
+                     WHEN deadline <> $5::date OR status <> $7::varchar THEN NULL
+                     ELSE notifikasi_dihapus_tahap
+                 END,
                  diubah_pada = NOW()
              WHERE id_tugas = $8 AND id_pengguna = $9`,
             [judul, deskripsi || null, prioritas, level || null, deadline, id_kategori, status, id, pengguna.id_pengguna]
