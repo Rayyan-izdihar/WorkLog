@@ -2,8 +2,6 @@ import { query } from "@/lib/db";
 import { ambilPenggunaAktif } from "@/lib/auth";
 import { galat } from "@/lib/respons";
 
-const BATAS_PER_JENIS = 5;
-
 // GET /api/cari?q=...: cari folder (nama), kategori (nama), dan tugas (judul) aktif milik pengguna.
 // Hanya item yang namanya sendiri cocok yang muncul. Item di sampah tidak ikut.
 // Minimal 2 huruf; jika kurang, hasilnya kosong.
@@ -31,8 +29,7 @@ export async function GET(request) {
             query(
                 `SELECT id_folder, nama FROM folder
                  WHERE id_pengguna = $1 AND nama ILIKE $2
-                 ORDER BY (nama ILIKE $3) DESC, nama
-                 LIMIT ${BATAS_PER_JENIS}`,
+                 ORDER BY (nama ILIKE $3) DESC, nama`,
                 [pengguna.id_pengguna, pola, awalan]
             ),
             query(
@@ -40,8 +37,7 @@ export async function GET(request) {
                  FROM kategori k
                  LEFT JOIN folder f ON f.id_folder = k.id_folder
                  WHERE k.id_pengguna = $1 AND k.dihapus_pada IS NULL AND k.nama ILIKE $2
-                 ORDER BY (k.nama ILIKE $3) DESC, k.nama
-                 LIMIT ${BATAS_PER_JENIS}`,
+                 ORDER BY (k.nama ILIKE $3) DESC, k.nama`,
                 [pengguna.id_pengguna, pola, awalan]
             ),
             query(
@@ -50,8 +46,7 @@ export async function GET(request) {
                  JOIN kategori k ON k.id_kategori = t.id_kategori
                  LEFT JOIN folder f ON f.id_folder = k.id_folder
                  WHERE t.id_pengguna = $1 AND t.dihapus_pada IS NULL AND k.dihapus_pada IS NULL AND t.judul ILIKE $2
-                 ORDER BY (t.judul ILIKE $3) DESC, t.judul
-                 LIMIT ${BATAS_PER_JENIS}`,
+                 ORDER BY (t.judul ILIKE $3) DESC, t.judul`,
                 [pengguna.id_pengguna, pola, awalan]
             ),
         ]);
