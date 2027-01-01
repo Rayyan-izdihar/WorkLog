@@ -323,7 +323,7 @@ export default function Dashboard({ data }) {
                     <JudulKartu ikon={FolderKanban}>Progres tiap folder</JudulKartu>
                     <p className="mt-1 text-sm text-ink-soft">Diurutkan dari persentase selesai terendah.</p>
 
-                    <ul className={`mt-4 grid gap-3 ${folder.length > 3 ? "sm:grid-cols-2" : ""}`}>
+                    <ul className={`mt-4 grid gap-y-3 gap-x-4 ${folder.length > 3 ? "sm:grid-cols-2" : ""}`}>
                         {folder.map((item) => (
                             <li key={item.kunci}>
                                 <Link
@@ -337,10 +337,10 @@ export default function Dashboard({ data }) {
                                     <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-paper">
                                         <span className="block h-full rounded-full bg-brand-600" style={{ width: `${item.persen}%` }} />
                                     </span>
-                                    <span className="mt-2 block text-xs text-ink-soft">
+                                    <span className="flex mt-2 block text-xs text-ink-soft justify-between">
                                         {item.selesai} dari {item.total} selesai
                                         {item.terlambat > 0 && (
-                                            <span className="font-semibold text-status-terlambat"> · {item.terlambat} terlambat</span>
+                                            <span className="font-semibold text-status-terlambat">{item.terlambat} terlambat</span>
                                         )}
                                     </span>
                                 </Link>

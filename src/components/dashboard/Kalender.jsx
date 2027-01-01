@@ -166,10 +166,17 @@ export default function Kalender({ tugas, hariIni }) {
                     <ul className="mt-3 min-h-0 space-y-2 overflow-y-auto">
                         {tugasDipilih.map((item) => (
                             <li key={item.id_tugas}>
-                                <Link href={`/tugas/${item.id_tugas}`} className="block rounded-2xl bg-paper p-3 hover:bg-mint">
-                                    <span className="mb-1 block truncate font-semibold">{item.judul}</span>
-                                    <span className="mb-2 block truncate text-xs text-ink-soft">{item.letak}</span>
-                                    <StatusBadge status={cekTerlambat(item) ? "Terlambat" : item.status} />
+                                <Link
+                                    href={`/tugas/${item.id_tugas}`}
+                                    className="flex items-center gap-3 rounded-2xl bg-paper p-3 hover:bg-mint"
+                                >
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate font-semibold" title={item.judul}>{item.judul}</span>
+                                        <span className="mt-1 block truncate text-xs text-ink-soft">{item.letak}</span>
+                                    </span>
+                                    <span className="shrink-0">
+                                        <StatusBadge status={cekTerlambat(item) ? "Terlambat" : item.status} />
+                                    </span>
                                 </Link>
                             </li>
                         ))}
