@@ -16,11 +16,11 @@ import StatusBadge from "@/components/StatusBadge";
 import TombolPulihkan from "@/components/sampah/TombolPulihkan";
 import { useToast } from "@/components/layout/ToastProvider";
 import useModePilih from "@/hooks/useModePilih";
-import useUrutan from "@/hooks/useUrutan";
+import useTersimpan from "@/hooks/useTersimpan";
 import { formatTanggal, formatWaktu } from "@/lib/date";
 import { kirimJson } from "@/lib/kirimJson";
 import { formatLetak } from "@/lib/letak";
-import { urutkanDaftar } from "@/lib/urutan";
+import { cekUrutan, urutkanDaftar } from "@/lib/urutan";
 
 const PILIHAN_URUTAN = [
     { kunci: "nama", label: "Nama" },
@@ -109,7 +109,9 @@ export default function SampahManager({ daftarKategori, daftarTugas }) {
     const [konfirmasiKosong, setKonfirmasiKosong] = useState(false);
 
     // Pilihan urutan diingat di browser, jadi tidak kembali ke bawaan saat pindah halaman.
-    const [urutan, ubahUrutan] = useUrutan("sampah", BAWAAN_URUTAN, KUNCI_URUTAN);
+    const [urutan, ubahUrutan] = useTersimpan("urutan:sampah", BAWAAN_URUTAN, {
+        cekSah: cekUrutan(KUNCI_URUTAN),
+    });
 
     const kataKunci = cari.trim().toLowerCase();
 

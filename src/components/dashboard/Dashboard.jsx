@@ -2,8 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChartColumn, ChartPie, CircleCheck, Folder, FolderKanban, LayoutGrid, Lightbulb, TriangleAlert } from "lucide-react";
+import {
+    ArrowRight,
+    ChartColumn,
+    ChartPie,
+    CircleCheck,
+    Folder,
+    FolderKanban,
+    LayoutGrid,
+    Lightbulb,
+    TriangleAlert,
+} from "lucide-react";
 import { DonatStatus, GrafikBatang } from "@/components/dashboard/Grafik";
+import useTersimpan from "@/hooks/useTersimpan";
 import Kalender from "@/components/dashboard/Kalender";
 import PanelDetail from "@/components/dashboard/PanelDetail";
 import { DAFTAR_LEVEL, DAFTAR_PRIORITAS } from "@/lib/daftarPilihan";
@@ -40,7 +51,7 @@ function Kotak({ ikon, judul, keterangan, aksi, onAksi, className = "bg-paper", 
     return (
         <section className={`flex min-w-0 flex-col rounded-card p-5 shadow-card sm:p-6 ${className}`}>
             <JudulKartu ikon={ikon}>{judul}</JudulKartu>
-            <p className="mt-1 text-sm opacity-80">{keterangan}</p>
+            <p className="text-sm opacity-80">{keterangan}</p>
             {children}
 
             {aksi && (
@@ -58,7 +69,10 @@ function Kotak({ ikon, judul, keterangan, aksi, onAksi, className = "bg-paper", 
 }
 
 export default function Dashboard({ data }) {
-    const [folderDipilih, setFolderDipilih] = useState("semua");
+    const [folderDipilih, setFolderDipilih] = useTersimpan("filter-folder", "semua", {
+        sesi: true,
+        cekSah: (pilihan) => data.folder.some((item) => String(item.kunci) === pilihan),
+    });
     const [panel, setPanel] = useState(null);
     const { belumSelesai, folder, mingguan } = data;
 

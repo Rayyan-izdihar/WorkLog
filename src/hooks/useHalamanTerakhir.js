@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { hapusTersimpanSesi } from "@/hooks/useTersimpan";
 
 const KUNCI = "worklog:halaman-terakhir";
 const NAMA_PERISTIWA = "worklog:halaman-terakhir-berubah";
@@ -18,8 +19,10 @@ function bacaTersimpan() {
     }
 }
 
-// Menghapus ingatan halaman terakhir. Dipanggil saat logout.
+// Menghapus ingatan halaman terakhir dan pilihan sesi. Dipanggil saat logout.
 export function hapusHalamanTerakhir() {
+    hapusTersimpanSesi();
+
     try {
         sessionStorage.removeItem(KUNCI);
     } catch {

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
+import useTersimpan from "@/hooks/useTersimpan";
 import { formatKalender, geserBulan, geserTanggal } from "@/lib/date";
 
 const NAMA_HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
@@ -16,10 +16,6 @@ const GAYA_NAVIGASI =
     "grid size-11 place-items-center rounded-full border border-line hover:bg-mint disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent";
 
 export default function Kalender({ tugas, hariIni }) {
-    // Bulan yang tampil selalu mengikuti tanggal yang dipilih.
-    const [dipilih, setDipilih] = useState(hariIni);
-
-    const bulan = dipilih.slice(0, 7);
     const bulanIni = hariIni.slice(0, 7);
 
     // Rentang: 2 bulan sebelum bulan ini sampai bulan deadline terjauh.
@@ -28,6 +24,16 @@ export default function Kalender({ tugas, hariIni }) {
         const bulanTugas = item.deadline.slice(0, 7);
         return bulanTugas > akhir ? bulanTugas : akhir;
     }, bulanIni);
+
+    // Tanggal terpilih diingat selama sesi, asalkan masih di dalam rentang.
+    const [dipilih, setDipilih] = useTersimpan("tanggal-kalender", hariIni, {
+        sesi: true,
+        cekSah: (tanggal) =>
+            /^\d{4}-\d{2}-\d{2}$/.test(tanggal) && tanggal.slice(0, 7) >= bulanAwal && tanggal.slice(0, 7) <= bulanAkhir,
+    });
+
+    // Bulan yang tampil selalu mengikuti tanggal yang dipilih.
+    const bulan = dipilih.slice(0, 7);
 
     const perTanggal = new Map();
 

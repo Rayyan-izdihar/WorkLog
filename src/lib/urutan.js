@@ -32,3 +32,8 @@ export function urutkanDaftar(daftar, ambilNilai, arah, ambilCadangan = null) {
         return ambilCadangan ? bandingkanTeks(ambilCadangan(a), ambilCadangan(b)) : 0;
     });
 }
+
+// Memeriksa pilihan urutan { kunci, arah } yang tersimpan di browser.
+export function cekUrutan(daftarKunci) {
+    return (data) => daftarKunci.includes(data?.kunci) && (data?.arah === "asc" || data?.arah === "desc");
+}

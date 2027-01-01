@@ -18,9 +18,9 @@ import FormTugas from "@/components/tugas/FormTugas";
 import TugasTabel from "@/components/tugas/TugasTabel";
 import useModePilih from "@/hooks/useModePilih";
 import { DAFTAR_PRIORITAS, DAFTAR_STATUS } from "@/lib/daftarPilihan";
-import useUrutan from "@/hooks/useUrutan";
+import useTersimpan from "@/hooks/useTersimpan";
 import { kirimJson } from "@/lib/kirimJson";
-import { urutkanDaftar } from "@/lib/urutan";
+import { cekUrutan, urutkanDaftar } from "@/lib/urutan";
 
 const FILTER_STATUS = ["Semua", ...DAFTAR_STATUS];
 
@@ -55,13 +55,19 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
     const [formOpen, setFormOpen] = useState(false);
     const [tugasDihapus, setTugasDihapus] = useState(null);
     const [deleting, setDeleting] = useState(false);
-    const [filterStatus, setFilterStatus] = useState("Semua");
+    // Filter diingat per kategori selama sesi.
+    const [filterStatus, setFilterStatus] = useTersimpan(`filter-status:${kategori.id_kategori}`, "Semua", {
+        sesi: true,
+        cekSah: (status) => FILTER_STATUS.includes(status),
+    });
 
     const [pindahTerbuka, setPindahTerbuka] = useState(false);
     const [hapusMassalTerbuka, setHapusMassalTerbuka] = useState(false);
     const [memproses, setMemproses] = useState(false);
     // Pilihan urutan diingat di browser, jadi tidak kembali ke bawaan saat pindah halaman.
-    const [urutan, ubahUrutan] = useUrutan("tugas", BAWAAN_URUTAN, KUNCI_URUTAN);
+    const [urutan, ubahUrutan] = useTersimpan("urutan:tugas", BAWAAN_URUTAN, {
+        cekSah: cekUrutan(KUNCI_URUTAN),
+    });
 
     function handleSaved(pesan) {
         setFormOpen(false);
@@ -268,4 +274,4 @@ export default function TugasManager({ kategori, daftarTugas, daftarKategori, da
             />
         </div>
     );
-}
+}

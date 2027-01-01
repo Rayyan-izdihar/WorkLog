@@ -19,9 +19,9 @@ import FormPindahKategori from "@/components/kategori/FormPindahKategori";
 import KategoriCard from "@/components/kategori/KategoriCard";
 import PanelFolder from "@/components/kategori/PanelFolder";
 import useModePilih from "@/hooks/useModePilih";
-import useUrutan from "@/hooks/useUrutan";
+import useTersimpan from "@/hooks/useTersimpan";
 import { kirimJson } from "@/lib/kirimJson";
-import { urutkanDaftar } from "@/lib/urutan";
+import { cekUrutan, urutkanDaftar } from "@/lib/urutan";
 
 const PILIHAN_URUTAN = [
     { kunci: "deadline", label: "Deadline" },
@@ -76,7 +76,9 @@ export default function KategoriManager({ daftarKategori, daftarFolder }) {
     const [memproses, setMemproses] = useState(false);
     const [mengunduh, setMengunduh] = useState(false);
 
-    const [urutan, ubahUrutan] = useUrutan("kategori", BAWAAN_URUTAN, KUNCI_URUTAN);
+    const [urutan, ubahUrutan] = useTersimpan("urutan:kategori", BAWAAN_URUTAN, {
+        cekSah: cekUrutan(KUNCI_URUTAN),
+    });
 
     // Folder yang dipilih: "semua", "tanpa", atau id folder. Alamat yang tidak dikenal dianggap "semua".
     const pilihanUrl = parameter.get("folder");
