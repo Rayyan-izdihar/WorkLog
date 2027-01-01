@@ -78,6 +78,17 @@ export default function Notifikasi() {
 
     useClickOutside(wadahRef, () => setOpen(false), open);
 
+    // Selama panel terbuka, render ulang tiap detik agar "… yang lalu" ikut berjalan.
+    const [, setDetak] = useState(0);
+
+    useEffect(() => {
+        if (!open) return;
+
+        const pewaktu = setInterval(() => setDetak((lama) => lama + 1), 1000);
+
+        return () => clearInterval(pewaktu);
+    }, [open]);
+
     const daftar = data?.daftar ?? [];
     const belumDibaca = data?.belumDibaca ?? 0;
 
