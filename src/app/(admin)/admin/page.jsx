@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ChartColumn, ChartPie, ListChecks, MessageSquareText, UserCheck, UserPlus, Users } from "lucide-react";
+import { ArrowRight, Bookmark, ChartColumn, ChartPie, ListChecks, MessageSquareText, UserCheck, UserPlus, Users } from "lucide-react";
 import KartuAngka from "@/components/admin/KartuAngka";
 import Card from "@/components/Card";
 import { GrafikBatang } from "@/components/dashboard/Grafik";
@@ -34,11 +34,18 @@ function JudulKartu({ icon: Icon, children }) {
 }
 
 // Satu baris perbandingan: label, jumlah, dan batang sepanjang persentasenya.
-function BarisPersen({ label, jumlah, total, warna = "bg-brand-600" }) {
+function BarisPersen({ label, jumlah, total, warna = "bg-brand-600", tampilkanPersen = false }) {
     return (
         <>
-            <span className="flex justify-between gap-3 text-sm">
-                <span>{label}</span>
+            <span className="flex items-center justify-between gap-3 text-sm">
+                <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate">{label}</span>
+                    {tampilkanPersen && (
+                        <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">
+                            {persen(jumlah, total)}%
+                        </span>
+                    )}
+                </span>
                 <span className="font-semibold">{jumlah}</span>
             </span>
             <span className="mt-1 block h-2 rounded-full bg-mist">
@@ -84,7 +91,7 @@ export default async function AdminPage() {
 
     return (
         <div className="space-y-10 pb-4">
-            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan">
+            <section className="grid gap-4 grid-cols-2 lg:grid-cols-4" aria-label="Ringkasan">
                 <KartuAngka
                     icon={Users}
                     judul="Total pengguna"
@@ -130,7 +137,7 @@ export default async function AdminPage() {
 
                 <Card className="flex min-w-0 flex-col lg:col-span-3">
                     <JudulKartu icon={ChartPie}>Keaktifan akun</JudulKartu>
-                    <ul className="mt-4 space-y-3">
+                    <ul className="mt-4 space-y-4">
                         {barisKeaktifan.map((item) => (
                             <li key={item.label}>
                                 <BarisPersen {...item} total={pengguna.total} />
@@ -174,10 +181,8 @@ export default async function AdminPage() {
 
                 <Card warna="bg-sun-soft shadow-card" className="flex min-w-0 flex-col lg:col-span-2">
                     <JudulKartu icon={ChartPie}>Menurut jenis</JudulKartu>
-                    <p className="text-sm text-ink-soft">
-                        {saran.total} saran, {saran.menarik} ditandai menarik.
-                    </p>
-                    <ul className="mt-4 space-y-2">
+                    <p className="text-sm text-ink-soft">{saran.total} saran masuk.</p>
+                    <ul className="mt-4 space-y-4">
                         {DAFTAR_JENIS_SARAN.map((jenis) => (
                             <li key={jenis}>
                                 <Link href={`/admin/saran?jenis=${jenis}`} className="block rounded-xl bg-paper p-3 hover:bg-mint">
@@ -185,12 +190,24 @@ export default async function AdminPage() {
                                         label={jenis}
                                         jumlah={jenisSaran.find((item) => item.jenis === jenis)?.jumlah ?? 0}
                                         total={saran.total}
+                                        tampilkanPersen
                                     />
                                 </Link>
                             </li>
                         ))}
                     </ul>
-                    <TautanKartu href="/admin/saran?filter=menarik">Lihat yang menarik</TautanKartu>
+
+                    <div className="mt-auto pt-6">
+                        <Link
+                            href="/admin/saran?filter=menarik"
+                            className="group flex items-center gap-3 rounded-2xl bg-sun p-4 hover:opacity-90"
+                        >
+                            <Bookmark className="size-6 shrink-0" fill="currentColor" aria-hidden="true" />
+                            <span className="min-w-0 flex-1 text-sm font-semibold">Total ditandai menarik</span>
+                            <span className="text-3xl font-bold">{saran.menarik}</span>
+                            <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    </div>
                 </Card>
             </Bagian>
         </div>
