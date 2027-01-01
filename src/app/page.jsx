@@ -57,7 +57,7 @@ export default async function Beranda() {
 
             <main>
                 <section className="bg-brand-900 text-white">
-                    <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-2">
+                    <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-28 pb-14 sm:px-6 sm:pt-32 sm:pb-20 lg:grid-cols-2">
                         <div>
                             <h1 className="text-4xl leading-tight font-bold sm:text-5xl">Tahu tugas mana yang harus dikerjakan dulu.</h1>
                             <p className="mt-5 max-w-xl text-lg text-brand-100">
