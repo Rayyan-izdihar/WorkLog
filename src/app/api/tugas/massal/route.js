@@ -1,13 +1,13 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { hapusTugasKeSampah } from "@/lib/tugas";
 import { bacaBodyJson, galat, parseDaftarId, parseId } from "@/lib/respons";
 
 // PATCH /api/tugas/massal: pindahkan banyak tugas ke satu kategori. Body: { ids: [...], id_kategori }
 export async function PATCH(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 
@@ -53,9 +53,9 @@ export async function PATCH(request) {
 
 // DELETE /api/tugas/massal: pindahkan banyak tugas ke sampah. Body: { ids: [...] }
 export async function DELETE(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

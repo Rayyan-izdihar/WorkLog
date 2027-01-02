@@ -4,7 +4,8 @@ import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import useTersimpan from "@/hooks/useTersimpan";
-import { formatKalender, geserBulan, geserTanggal } from "@/lib/date";
+import { geserBulan, geserTanggal } from "@/lib/date";
+import { formatKalender } from "@/lib/format";
 
 const NAMA_HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 const WARNA_TITIK = {

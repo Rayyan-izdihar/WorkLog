@@ -1,20 +1,4 @@
-import { z } from "zod";
 import { query, jalankanTransaksi } from "@/lib/db";
-import { DAFTAR_WARNA } from "@/lib/daftarPilihan";
-
-// Aturan isian kategori. Dipakai oleh API tambah dan edit.
-export const skemaKategori = z.object({
-    nama: z.string().trim().min(1, "Nama kategori wajib diisi").max(100, "Nama kategori maksimal 100 karakter"),
-    deskripsi: z.string().trim().max(255, "Deskripsi maksimal 255 karakter"),
-    warna: z.string()
-        .transform((v) => v.toUpperCase())
-        .refine((v) => DAFTAR_WARNA.some((w) => w.kode === v), "Warna tidak valid"),
-    // "" berarti tanpa folder. Diubah menjadi angka, atau null jika kosong.
-    id_folder: z
-        .string()
-        .regex(/^([1-9]\d*)?$/, "Folder tidak valid")
-        .transform((nilai) => (nilai === "" ? null : Number(nilai))),
-});
 
 // Mencari kategori AKTIF milik pengguna dengan nama DAN warna yang sama (huruf besar/kecil diabaikan).
 // Hasilnya id kategori itu, atau null. Nama sama tapi warna beda dianggap kategori lain.

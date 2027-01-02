@@ -3,7 +3,7 @@ import { CalendarClock, CircleCheck, Folder, Pencil, Trash2 } from "lucide-react
 import Card from "@/components/Card";
 import ActionMenu from "@/components/ActionMenu";
 import Checkbox from "@/components/Checkbox";
-import { formatTanggal } from "@/lib/date";
+import { formatTanggal } from "@/lib/format";
 
 // Menentukan teks, tanggal, warna, dan ikon keterangan deadline.
 // Urutan prioritas: kosong -> semua selesai -> ada yang terlambat -> hari ini/besok -> sisa hari.

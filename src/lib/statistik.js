@@ -1,7 +1,7 @@
 import { query } from "@/lib/db";
-import { formatTanggal, geserTanggal, hariIni } from "@/lib/date";
+import { geserTanggal, hariIni } from "@/lib/date";
+import { formatTanggal, getInfoSisaHari, formatLetak } from "@/lib/format";
 import { DAFTAR_STATUS } from "@/lib/daftarPilihan";
-import { formatLetak } from "@/lib/letak";
 
 // Poin untuk menentukan tugas yang dikerjakan lebih dulu. Ubah di sini jika bobotnya mau diganti.
 const POIN_PRIORITAS = { Tinggi: 4, Normal: 2, Rendah: 0 };
@@ -18,13 +18,7 @@ function hitungPoin(tugas) {
     return poinDeadline(tugas.sisa_hari) + POIN_PRIORITAS[tugas.prioritas] + (POIN_LEVEL[tugas.level] ?? 0);
 }
 
-function teksWaktu(sisaHari) {
-    if (sisaHari < 0) return `Terlambat ${-sisaHari} hari`;
-    if (sisaHari === 0) return "Hari ini";
-    return sisaHari === 1 ? "Besok" : `${sisaHari} hari lagi`;
-}
-
-const persen = (bagian, total) => (total === 0 ? 0 : Math.round((bagian / total) * 100));
+export const persen = (bagian, total) => (total === 0 ? 0 : Math.round((bagian / total) * 100));
 
 // Semua angka dashboard dihitung dari tugas aktif (tidak di sampah) milik pengguna.
 export async function ambilStatistik(idPengguna) {
@@ -57,7 +51,7 @@ function ringkas(tugas) {
         sisa_hari: tugas.sisa_hari,
         prioritas: tugas.prioritas,
         level: tugas.level,
-        alasan: [teksWaktu(tugas.sisa_hari), `Prioritas ${tugas.prioritas}`, tugas.level].filter(Boolean).join(" · "),
+        alasan: [getInfoSisaHari(tugas.sisa_hari).teks, `Prioritas ${tugas.prioritas}`, tugas.level].filter(Boolean).join(" · "),
     };
 }
 

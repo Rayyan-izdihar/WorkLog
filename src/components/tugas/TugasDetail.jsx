@@ -15,7 +15,7 @@ import PrioritasBadge from "@/components/tugas/PrioritasBadge";
 import StatusSelect from "@/components/tugas/StatusSelect";
 import usePenjagaPerubahan from "@/hooks/usePenjagaPerubahan";
 import { DAFTAR_LEVEL, DAFTAR_PRIORITAS, DAFTAR_STATUS } from "@/lib/daftarPilihan";
-import { formatTanggal, formatWaktu } from "@/lib/date";
+import { formatTanggal, formatWaktu } from "@/lib/format";
 import { kirimJson } from "@/lib/kirimJson";
 
 // Satu baris keterangan: label di kiri, isi di kanan.

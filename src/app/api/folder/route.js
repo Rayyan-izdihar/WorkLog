@@ -1,13 +1,14 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
-import { skemaFolder, isNamaFolderDipakai } from "@/lib/folder";
+import { ambilUser } from "@/lib/auth";
+import { skemaFolder } from "@/lib/validasi";
+import { isNamaFolderDipakai } from "@/lib/folder";
 import { bacaBodyJson, galat } from "@/lib/respons";
 
 // POST /api/folder: tambah folder baru milik pengguna yang login.
 export async function POST(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

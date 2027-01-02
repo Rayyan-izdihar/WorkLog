@@ -7,10 +7,9 @@ import KartuSaran from "@/components/saran/KartuSaran";
 import { wajibLogin } from "@/lib/auth";
 import { ambilRincianAdmin, ambilStatistikAdmin } from "@/lib/admin";
 import { DAFTAR_JENIS_SARAN } from "@/lib/daftarPilihan";
-import { formatKalender } from "@/lib/date";
+import { formatKalender } from "@/lib/format";
 import { ambilDaftarSaran } from "@/lib/saran";
-
-const persen = (bagian, total) => (total === 0 ? 0 : Math.round((bagian / total) * 100));
+import { persen } from "@/lib/statistik";
 
 function Bagian({ judul, keterangan, children }) {
     return (

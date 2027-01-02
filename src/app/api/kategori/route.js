@@ -1,14 +1,15 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
-import { skemaKategori, isKategoriKembar } from "@/lib/kategori";
+import { ambilUser } from "@/lib/auth";
+import { skemaKategori } from "@/lib/validasi";
+import { isKategoriKembar } from "@/lib/kategori";
 import { isFolderMilik } from "@/lib/folder";
 import { bacaBodyJson, galat } from "@/lib/respons";
 
 // POST /api/kategori: tambah kategori baru milik pengguna yang login.
 export async function POST(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

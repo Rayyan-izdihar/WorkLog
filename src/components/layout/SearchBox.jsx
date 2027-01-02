@@ -6,7 +6,7 @@ import { Folders, ListChecks, LoaderCircle, Search, X } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import useClickOutside from "@/hooks/useClickOutside";
 import { lanjutkanNavigasi } from "@/hooks/usePenjagaPerubahan";
-import { formatLetak } from "@/lib/letak";
+import { formatLetak } from "@/lib/format";
 
 const HASIL_KOSONG = { folder: [], kategori: [], tugas: [] };
 

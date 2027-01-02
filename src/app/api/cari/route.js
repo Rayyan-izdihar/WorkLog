@@ -1,14 +1,14 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { galat } from "@/lib/respons";
 
 // GET /api/cari?q=...: cari folder (nama), kategori (nama), dan tugas (judul) aktif milik pengguna.
 // Hanya item yang namanya sendiri cocok yang muncul. Item di sampah tidak ikut.
 // Minimal 2 huruf; jika kurang, hasilnya kosong.
 export async function GET(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

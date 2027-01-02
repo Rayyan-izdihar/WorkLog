@@ -1,4 +1,4 @@
-import { formatTanggal, formatWaktu } from "@/lib/date";
+import { formatTanggal, formatWaktu } from "@/lib/format";
 
 // Judul linimasa. selisih: deadline dikurangi tanggal acuan (tanggal selesai atau hari ini), dalam hari.
 function getJudul(selesai, selisih) {

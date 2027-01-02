@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import * as modulAutoTable from "jspdf-autotable";
-import { formatTanggal } from "@/lib/date";
+import { formatTanggal } from "@/lib/format";
 
 // Cara ekspor jspdf-autotable berbeda antar versi (default atau bernama), jadi dua-duanya didukung.
 const autoTable = modulAutoTable.default ?? modulAutoTable.autoTable;

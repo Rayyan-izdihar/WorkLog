@@ -1,12 +1,12 @@
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { ambilNotifikasi, hapusNotifikasi } from "@/lib/notifikasi";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // GET /api/notifikasi: daftar notifikasi deadline dan jumlah yang belum dibaca.
 export async function GET() {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 
@@ -23,9 +23,9 @@ export async function GET() {
 
 // DELETE /api/notifikasi: hapus notifikasi. Body: { id } atau { semua: true }
 export async function DELETE(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

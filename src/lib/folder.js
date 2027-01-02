@@ -1,10 +1,4 @@
-import { z } from "zod";
 import { query } from "@/lib/db";
-
-// Aturan isian folder. Dipakai oleh API tambah dan ubah nama.
-export const skemaFolder = z.object({
-    nama: z.string().trim().min(1, "Nama folder wajib diisi").max(50, "Nama folder maksimal 50 karakter"),
-});
 
 // Memeriksa apakah pengguna sudah punya folder dengan nama yang sama (huruf besar/kecil dianggap sama)
 export async function isNamaFolderDipakai(idPengguna, nama, excludeId = null) {

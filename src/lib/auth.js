@@ -99,3 +99,10 @@ export async function ambilAdmin() {
 
     return pengguna && adalahAdmin(pengguna.peran) ? pengguna : null;
 }
+
+// Dipakai di API pengguna biasa: data user yang login, atau null.
+export async function ambilUser() {
+    const pengguna = await ambilPenggunaAktif();
+
+    return pengguna?.peran === "user" ? pengguna : null;
+}

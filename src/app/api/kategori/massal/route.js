@@ -1,14 +1,14 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { hapusKategoriKeSampah } from "@/lib/kategori";
 import { bacaBodyJson, galat, parseDaftarId, parseId } from "@/lib/respons";
 
 // PATCH /api/kategori/massal: pindahkan banyak kategori ke satu folder.
 // Body: { ids: [...], id_folder }. id_folder kosong (null atau "") berarti "Tanpa folder".
 export async function PATCH(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 
@@ -63,9 +63,9 @@ export async function PATCH(request) {
 
 // DELETE /api/kategori/massal: pindahkan banyak kategori (beserta tugasnya) ke sampah. Body: { ids: [...] }
 export async function DELETE(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

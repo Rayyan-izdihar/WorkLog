@@ -1,14 +1,15 @@
 import { query, jalankanTransaksi } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
-import { skemaFolder, isNamaFolderDipakai, isFolderMilik } from "@/lib/folder";
+import { ambilUser } from "@/lib/auth";
+import { skemaFolder } from "@/lib/validasi";
+import { isNamaFolderDipakai, isFolderMilik } from "@/lib/folder";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // PATCH /api/folder/[id]: ubah nama folder dan/atau sematkan atau lepas sematannya.
 // Body: { nama } atau { disematkan: true/false } (boleh keduanya).
 export async function PATCH(request, { params }) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 
@@ -73,9 +74,9 @@ export async function PATCH(request, { params }) {
 // (beserta tugasnya) dipindahkan ke sampah. Di sampah yang tampil adalah kategorinya, bukan foldernya.
 // Nama folder dicatat di tiap kategori (nama_folder_asal) supaya folder bisa dibuat ulang saat dipulihkan.
 export async function DELETE(request, { params }) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

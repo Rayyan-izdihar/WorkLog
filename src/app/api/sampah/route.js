@@ -1,13 +1,13 @@
 import { jalankanTransaksi } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { galat } from "@/lib/respons";
 
 // DELETE /api/sampah: kosongkan sampah, yaitu hapus PERMANEN semua kategori dan tugas
 // milik pengguna yang sedang berstatus terhapus. Tidak bisa dibatalkan.
 export async function DELETE() {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

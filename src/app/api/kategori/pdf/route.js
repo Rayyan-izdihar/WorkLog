@@ -1,14 +1,14 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { bacaBodyJson, galat, parseDaftarId } from "@/lib/respons";
 
 // POST /api/kategori/pdf: data untuk PDF dari kategori terpilih. Body: { ids: [...] }
 // Hasil dikelompokkan per folder: { pengguna, hariIni, bagian: [{ folder, kategori: [{ nama, tugas }] }] }.
 // Hanya tugas yang belum selesai (Belum dan Proses) yang disertakan. PDF-nya dibuat di browser (lib/pdf.js).
 export async function POST(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

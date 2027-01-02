@@ -1,16 +1,17 @@
 import { z } from "zod";
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { DAFTAR_STATUS } from "@/lib/daftarPilihan";
 import { isKategoriMilik } from "@/lib/kategori";
-import { skemaTugas, hapusTugasKeSampah } from "@/lib/tugas";
+import { skemaTugas } from "@/lib/validasi";
+import { hapusTugasKeSampah } from "@/lib/tugas";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // PATCH /api/tugas/[id]: simpan seluruh isian dari mode edit, termasuk status dan kategori.
 export async function PATCH(request, { params }) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 
@@ -88,9 +89,9 @@ export async function PATCH(request, { params }) {
 // DELETE /api/tugas/[id]: pindahkan tugas ke sampah (soft delete).
 // dihapus_bersama_kategori tetap FALSE, karena tugas ini dihapus sendiri, bukan karena kategorinya.
 export async function DELETE(request, { params }) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

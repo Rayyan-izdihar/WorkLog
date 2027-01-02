@@ -1,4 +1,4 @@
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { hapusPermanen, pulihkanKategori, pulihkanTugas } from "@/lib/sampah";
 import { bacaBodyJson, galat, parseDaftarId } from "@/lib/respons";
 
@@ -6,9 +6,9 @@ import { bacaBodyJson, galat, parseDaftarId } from "@/lib/respons";
 // Kategori diproses lebih dulu, baru tugas. Dua kategori yang nama dan warnanya sama otomatis
 // bergabung (yang kedua masuk ke yang pertama), karena diproses satu per satu.
 export async function POST(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 
@@ -101,9 +101,9 @@ export async function POST(request) {
 // DELETE /api/sampah/massal: hapus PERMANEN banyak item. Body: { kategori: [...], tugas: [...] }
 // Tugas yang masih ada di dalam kategori yang dihapus ikut terhapus.
 export async function DELETE(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

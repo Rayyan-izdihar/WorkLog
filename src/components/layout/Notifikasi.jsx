@@ -8,9 +8,8 @@ import Button from "@/components/Button";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useToast } from "@/components/layout/ToastProvider";
 import useClickOutside from "@/hooks/useClickOutside";
-import { formatWaktuLalu } from "@/lib/date";
+import { formatWaktuLalu, formatLetak } from "@/lib/format";
 import { EVENT_DATA_BERUBAH, kirimJson } from "@/lib/kirimJson";
-import { formatLetak } from "@/lib/letak";
 
 const GAYA_TAHAP = {
     terlambat: { ikon: CircleAlert, warna: "bg-coral-soft text-status-terlambat" },

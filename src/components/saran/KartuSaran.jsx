@@ -1,5 +1,5 @@
 import Card from "@/components/Card";
-import { formatTanggal } from "@/lib/date";
+import { formatTanggal } from "@/lib/format";
 
 // Satu saran. Dipakai di riwayat user, daftar admin, dan dashboard admin.
 // penanda: elemen di pojok kanan. potong: kelas pembatas baris isi. children: tambahan di bawah isi.

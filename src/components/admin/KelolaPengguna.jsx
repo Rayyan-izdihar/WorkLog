@@ -10,7 +10,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import Modal from "@/components/Modal";
 import { useToast } from "@/components/layout/ToastProvider";
-import { formatTanggal, formatWaktu } from "@/lib/date";
+import { formatTanggal, formatWaktu } from "@/lib/format";
 import { kirimJson } from "@/lib/kirimJson";
 import { LABEL_PERAN } from "@/lib/peran";
 

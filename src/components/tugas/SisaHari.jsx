@@ -1,4 +1,4 @@
-import { getInfoSisaHari } from "@/lib/date";
+import { getInfoSisaHari } from "@/lib/format";
 
 const NADA_STYLES = {
     terlambat: "text-status-terlambat",

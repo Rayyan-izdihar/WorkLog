@@ -3,7 +3,7 @@ import { Folder } from "lucide-react";
 import { query } from "@/lib/db";
 import { wajibLogin } from "@/lib/auth";
 import { parseId } from "@/lib/respons";
-import { formatTanggal, formatWaktu } from "@/lib/date";
+import { formatTanggal, formatWaktu } from "@/lib/format";
 import Breadcrumb from "@/components/Breadcrumb";
 import StatusBadge from "@/components/StatusBadge";
 import LevelBadge from "@/components/tugas/LevelBadge";

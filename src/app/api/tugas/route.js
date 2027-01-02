@@ -1,15 +1,15 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { hariIni } from "@/lib/date";
 import { isKategoriMilik } from "@/lib/kategori";
-import { skemaTugas } from "@/lib/tugas";
+import { skemaTugas } from "@/lib/validasi";
 import { bacaBodyJson, galat } from "@/lib/respons";
 
 // POST /api/tugas: tambah tugas baru. Status awalnya "Belum" (bawaan database).
 export async function POST(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

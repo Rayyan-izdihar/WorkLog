@@ -1,14 +1,15 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
-import { skemaKategori, isKategoriKembar, isKategoriMilik, hapusKategoriKeSampah } from "@/lib/kategori";
+import { ambilUser } from "@/lib/auth";
+import { skemaKategori } from "@/lib/validasi";
+import { isKategoriKembar, isKategoriMilik, hapusKategoriKeSampah } from "@/lib/kategori";
 import { isFolderMilik } from "@/lib/folder";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // PATCH /api/kategori/[id]: ubah nama, deskripsi, warna, dan folder kategori.
 export async function PATCH(request, { params }) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 
@@ -66,9 +67,9 @@ export async function PATCH(request, { params }) {
 // Semua tugas aktif di dalamnya ikut masuk sampah dan ditandai dihapus_bersama_kategori.
 // Nama foldernya dicatat (nama_folder_asal) supaya letak asalnya tetap diketahui walau folder dihapus kemudian.
 export async function DELETE(request, { params }) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

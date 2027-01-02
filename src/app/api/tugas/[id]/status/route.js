@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { DAFTAR_STATUS } from "@/lib/daftarPilihan";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
@@ -10,9 +10,9 @@ import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 // - Status berubah: penanda notifikasi dibaca dan dihapus direset.
 // Pada UPDATE, nama kolom di sisi kanan (status, selesai_pada) selalu berarti nilai LAMA.
 export async function PATCH(request, { params }) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

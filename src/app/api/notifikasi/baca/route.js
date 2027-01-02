@@ -1,12 +1,12 @@
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { tandaiDibaca } from "@/lib/notifikasi";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // POST /api/notifikasi/baca: tandai dibaca. Body: { id } atau { semua: true }
 export async function POST(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

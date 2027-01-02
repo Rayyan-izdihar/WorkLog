@@ -17,9 +17,8 @@ import TombolPulihkan from "@/components/sampah/TombolPulihkan";
 import { useToast } from "@/components/layout/ToastProvider";
 import useModePilih from "@/hooks/useModePilih";
 import useTersimpan from "@/hooks/useTersimpan";
-import { formatTanggal, formatWaktu } from "@/lib/date";
+import { formatTanggal, formatWaktu, formatLetak } from "@/lib/format";
 import { kirimJson } from "@/lib/kirimJson";
-import { formatLetak } from "@/lib/letak";
 import { cekUrutan, urutkanDaftar } from "@/lib/urutan";
 
 const PILIHAN_URUTAN = [

@@ -1,13 +1,13 @@
 import { query } from "@/lib/db";
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { skemaSaran } from "@/lib/validasi";
 import { bacaBodyJson, galat } from "@/lib/respons";
 import { BATAS_SARAN_HARIAN } from "@/lib/saran";
 
 export async function POST(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Silakan login terlebih dahulu", 401);
     }
 

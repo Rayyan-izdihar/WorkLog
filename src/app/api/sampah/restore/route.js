@@ -1,12 +1,12 @@
-import { ambilPenggunaAktif } from "@/lib/auth";
+import { ambilUser } from "@/lib/auth";
 import { pulihkanKategori, pulihkanTugas } from "@/lib/sampah";
 import { bacaBodyJson, galat, parseId } from "@/lib/respons";
 
 // POST /api/sampah/restore: pulihkan satu item. Body: { jenis: "kategori" | "tugas", id }
 export async function POST(request) {
-    const pengguna = await ambilPenggunaAktif();
+    const pengguna = await ambilUser();
 
-    if (!pengguna || pengguna.peran !== "user") {
+    if (!pengguna) {
         return galat("Belum login", 401);
     }
 

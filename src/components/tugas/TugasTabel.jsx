@@ -7,7 +7,7 @@ import LevelBadge from "@/components/tugas/LevelBadge";
 import PrioritasBadge from "@/components/tugas/PrioritasBadge";
 import SisaHari from "@/components/tugas/SisaHari";
 import StatusSelect from "@/components/tugas/StatusSelect";
-import { formatTanggal } from "@/lib/date";
+import { formatTanggal } from "@/lib/format";
 
 // Kolom tabel: judul, prioritas, level, deadline, status, menu.
 // Di layar lebar tampil sebagai tabel; di layar kecil tiap tugas menjadi blok bertumpuk.
